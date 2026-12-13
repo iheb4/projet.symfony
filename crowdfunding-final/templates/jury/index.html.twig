@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Évaluations{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Évaluations</h1>
+            <p class="chapo">Un projet approuvé devient visible et peut recevoir des subventions.</p>
+        </div>
+    </header>
+
+    <h2>En attente ({{ enAttente|length }})</h2>
+    {% if enAttente %}
+        <div class="liste">
+            {% for projet in enAttente %}
+                <article class="ligne-projet">
+                    <img src="{{ couverture(projet) }}" alt="">
+                    <div class="ligne-corps">
+                        <h3><a href="{{ path('app_projet_show', {id: projet.id}) }}">{{ projet.titre }}</a></h3>
+                        <p class="discret">{{ projet.equipe.nom }}, {{ projet.montant|tnd }} sur {{ projet.duree }} jours</p>
+                    </div>
+                    <div class="ligne-actions">
+                        <a class="btn btn-primaire" href="{{ path('app_jury_evaluer', {id: projet.id}) }}">{{ icone('gavel') }} Évaluer</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/etape-jury.svg') }}" alt="" width="200" height="150">
+            <p>Aucun projet n’attend votre avis.</p>
+        </div>
+    {% endif %}
+
+    {% if traites %}
+        <h2>Décisions de votre jury</h2>
+        <div class="tableau-cadre">
+            <table class="tableau">
+                <thead><tr><th>Projet</th><th>Équipe</th><th class="num">Objectif</th><th>Décision</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for projet in traites %}
+                        <tr>
+                            <td data-label="Projet"><a href="{{ path('app_projet_show', {id: projet.id}) }}">{{ projet.titre }}</a></td>
+                            <td data-label="Équipe">{{ projet.equipe.nom }}</td>
+                            <td data-label="Objectif" class="num">{{ projet.montant|tnd }}</td>
+                            <td data-label="Décision">
+                                <span class="pastille {{ projet.approuved ? 'pastille-success' : 'pastille-danger' }}">{{ projet.approuved ? 'Approuvé' : 'Refusé' }}</span>
+                            </td>
+                            <td data-label="Date">{{ projet.approuvedAt ? projet.approuvedAt|date('d/m/Y') : '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Mon profil{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Mon profil</h1>
+            <p class="chapo">{{ app.user.equipe.nom }} ({{ app.user.equipe.typeEquipe.libelle }}), inscrit le {{ app.user.dateInscription|date_fr }}</p>
+        </div>
+    </header>
+
+    <div class="deux-colonnes egales">
+        {{ form_start(profil, {attr: {class: 'carte formulaire', novalidate: 'novalidate'}}) }}
+            <h2>Informations</h2>
+            <div class="champs-cote">
+                {{ form_row(profil.prenom) }}
+                {{ form_row(profil.nom) }}
+            </div>
+            {{ form_row(profil.email) }}
+            <button class="btn btn-primaire" type="submit">Enregistrer</button>
+        {{ form_end(profil) }}
+
+        {{ form_start(motDePasse, {attr: {class: 'carte formulaire', novalidate: 'novalidate'}}) }}
+            <h2>Mot de passe</h2>
+            {{ form_row(motDePasse.actuel) }}
+            {{ form_row(motDePasse.nouveau.first) }}
+            {{ form_row(motDePasse.nouveau.second) }}
+            {{ form_errors(motDePasse.nouveau) }}
+            <button class="btn btn-secondaire" type="submit">Changer le mot de passe</button>
+        {{ form_end(motDePasse) }}
+    </div>
+
+    <section class="carte">
+        <h2>Sessions et appareils</h2>
+        <p class="discret">Un doute sur votre compte ? Fermez toutes les sessions ouvertes et annulez vos jetons d’API. Vous devrez vous reconnecter.</p>
+        <form method="post" action="{{ path('app_profil_deconnecter') }}" data-confirmer="Déconnecter tous vos appareils, celui-ci compris ?">
+            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+            <button class="btn btn-danger-outline">{{ icone('log-out') }} Déconnecter tous les appareils</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

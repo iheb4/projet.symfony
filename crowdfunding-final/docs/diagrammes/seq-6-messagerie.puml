@@ -1,0 +1,22 @@
+@startuml seq-6-messagerie
+!include _style.iuml
+title Séquence 6 — Messagerie
+
+actor "Expéditeur" as E
+participant "MessageController" as C
+database "Base de données" as BD
+actor "Destinataire" as D
+
+E -> C : GET /messages/nouveau
+C --> E : formulaire (destinataire, objet, message)
+E -> C : POST
+C -> BD : persist(Message, lu = false)
+C --> E : « Message envoyé »
+D -> C : GET /messages
+C -> BD : findRecus(user)
+C --> D : boîte de réception (non lus signalés)
+D -> C : GET /messages/{id}
+C -> C : destinataire ou expéditeur ?\nsinon 404
+C -> BD : marquerLu()
+C --> D : contenu du message
+@enduml

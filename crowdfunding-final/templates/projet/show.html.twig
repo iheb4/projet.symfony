@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ projet.titre }}{% endblock %}
+
+{% block body %}
+{% set statut = projet.status.value %}
+<div class="conteneur page">
+    <a class="retour" href="{{ path('app_projets') }}">{{ icone('arrow-left') }} Tous les projets</a>
+
+    <header class="projet-tete">
+        <span class="pastille pastille-{{ projet.status.couleur }}">{{ projet.status.label }}</span>
+        <h1>{{ projet.titre }}</h1>
+        <p>
+            Porté par <strong>{{ projet.equipe.nom }}</strong>, proposé par {{ projet.createur.nomComplet }}
+            le {{ projet.dateCreation|date_fr }}.
+            {% if app.user and app.user != projet.createur %}
+                <a href="{{ path('app_message_new', {a: projet.createur.id, sujet: 'À propos de « ' ~ projet.titre ~ ' »'}) }}">Écrire à l’équipe</a>
+            {% endif %}
+        </p>
+    </header>
+
+    <div class="projet-grille">
+        <div class="projet-principal">
+            <figure class="projet-couverture">
+                <img src="{{ couverture(projet) }}" alt="Illustration du projet {{ projet.titre }}">
+            </figure>
+
+            <section>
+                <h2>Le projet</h2>
+                <div class="texte">{{ projet.description|nl2br }}</div>
+            </section>
+
+            {% if projet.jury and statut != 'en_attente' %}
+                {% set avisJury = avis|filter(a => a.duJury)|first %}
+                <section class="decision {{ statut == 'rejete' ? 'decision-refus' }}">
+                    {% if projet.approuved %}{{ include('projet/_sceau.html.twig') }}{% endif %}
+                    <div>
+                        <h2>{{ statut == 'rejete' ? 'Refusé par le jury' : 'Approuvé par le jury' }}</h2>
+                        <p class="discret">
+                            {{ projet.jury.nom }}{% if projet.approuvedAt %}, le {{ projet.approuvedAt|date_fr }}{% endif %}
+                        </p>
+                        {% if avisJury %}<blockquote>{{ avisJury.contenu }}</blockquote>{% endif %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if projet.approuved %}
+                {% set avisPublics = avis|filter(a => not a.duJury) %}
+                <section id="avis">
+                    <h2>Avis des donneurs</h2>
+                    {% for a in avisPublics %}
+                        <article class="avis {{ a.visible ? '' : 'avis-masque' }}">
+                            <span class="avatar">{{ a.auteur.initiales }}</span>
+                            <div>
+                                <p class="avis-tete">
+                                    <strong>{{ a.auteur.nomComplet }}</strong>
+                                    <span class="etoiles" role="img" aria-label="Note {{ a.note }} sur 5">
+                                        {% for i in 1..5 %}<span class="{{ i <= a.note ? 'pleine' }}">{{ icone('star') }}</span>{% endfor %}
+                                    </span>
+                                    <span class="discret">{{ a.dateReview|date_fr }}</span>
+                                    {% if not a.visible %}<span class="pastille pastille-neutral">Masqué</span>{% endif %}
+                                </p>
+                                <p>{{ a.contenu|nl2br }}</p>
+                            </div>
+                        </article>
+                    {% else %}
+                        <p class="discret">Pas encore d’avis. Les donneurs peuvent en laisser un après leur paiement.</p>
+                    {% endfor %}
+
+                    {% if formAvis %}
+                        {{ form_start(formAvis, {attr: {class: 'carte formulaire'}}) }}
+                            <h3>Laisser un avis</h3>
+                            {{ form_row(formAvis.note) }}
+                            {{ form_row(formAvis.contenu) }}
+                            <button class="btn btn-secondaire" type="submit">Publier mon avis</button>
+                        {{ form_end(formAvis) }}
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+
+        <aside class="projet-cote">
+            <div class="panneau">
+                {% if projet.approuved %}
+                    <p class="panneau-montant">{{ projet.montantCollecte|tnd }}</p>
+                    <p class="discret">réunis sur un objectif de {{ projet.montant|tnd }}</p>
+                    {{ include('projet/_jauge.html.twig') }}
+                    <ul class="legende">
+                        <li><span class="puce puce-don"></span>Dons <strong>{{ projet.montantDon|tnd }}</strong></li>
+                        <li><span class="puce puce-credit"></span>Crédits <strong>{{ projet.montantCredit|tnd }}</strong></li>
+                    </ul>
+                    <dl class="chiffres-cles">
+                        <div><dt>Financé</dt><dd>{{ projet.pourcentage }} %</dd></div>
+                        <div><dt>Donneurs</dt><dd>{{ projet.nombreDonneurs }}</dd></div>
+                        {% if statut == 'approuve' %}
+                            <div><dt>Jours restants</dt><dd>{{ projet.joursRestants }}</dd></div>
+                        {% else %}
+                            <div><dt>Durée</dt><dd>{{ projet.duree }} j</dd></div>
+                        {% endif %}
+                    </dl>
+                {% else %}
+                    <p class="panneau-montant">{{ projet.montant|tnd }}</p>
+                    <p class="discret">recherchés, sur {{ projet.duree }} jours après l’approbation</p>
+                {% endif %}
+
+                {% if formSubvention %}
+                    {{ form_start(formSubvention, {attr: {class: 'form-subvention'}}) }}
+                        <fieldset>
+                            <legend>Comment voulez-vous aider ?</legend>
+                            <div class="choix choix-type">
+                                {% for enfant in formSubvention.typeSubvention %}
+                                    <label class="choix-option choix-{{ enfant.vars.value }}">
+                                        {{ form_widget(enfant) }}
+                                        <span>
+                                            <strong>{{ enfant.vars.label }}</strong>
+                                            <small>{{ enfant.vars.value == 'credit' ? 'L’équipe vous rembourse' : 'Sans remboursement' }}</small>
+                                        </span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            {{ form_errors(formSubvention.typeSubvention) }}
+                        </fieldset>
+                        {{ form_row(formSubvention.montant) }}
+                        {% set reste = projet.resteAFinancer %}
+                        <div class="montants-rapides" data-cible="{{ formSubvention.montant.vars.id }}">
+                            {% for m in [20, 50, 100, 500] %}
+                                {% if m <= reste %}<button type="button" data-montant="{{ m }}">{{ m }} TND</button>{% endif %}
+                            {% endfor %}
+                            <button type="button" data-montant="{{ reste }}">Le reste : {{ reste|tnd }}</button>
+                        </div>
+                        <button class="btn btn-primaire btn-bloc btn-grand" type="submit">Continuer vers le paiement</button>
+                    {{ form_end(formSubvention) }}
+                {% elseif projet.ouvertAuFinancement and not app.user %}
+                    <a class="btn btn-primaire btn-bloc btn-grand" href="{{ path('app_login') }}">Se connecter pour soutenir</a>
+                    <p class="petit">Pas encore de compte ? <a href="{{ path('app_register') }}">Créez-en un en une minute</a>.</p>
+                {% elseif projet.ouvertAuFinancement %}
+                    <p class="note-panneau">{{ icone('info') }} Seuls les comptes donneur peuvent subventionner un projet.</p>
+                {% elseif statut == 'finance' %}
+                    <p class="note-panneau note-succes">{{ icone('circle-check') }} Objectif atteint. Merci à tous les donneurs !</p>
+                {% elseif statut == 'cloture' or (statut == 'approuve') %}
+                    <p class="note-panneau">{{ icone('clock') }} La collecte est terminée.</p>
+                {% elseif statut == 'en_attente' %}
+                    <p class="note-panneau">{{ icone('clock') }} En attente de l’évaluation du jury.</p>
+                {% endif %}
+            </div>
+
+            {% if is_granted('PROJET_EVALUER', projet) %}
+                <div class="panneau panneau-action">
+                    <h2>Évaluation</h2>
+                    <p>Ce projet attend la décision du jury.</p>
+                    <a class="btn btn-primaire btn-bloc" href="{{ path('app_jury_evaluer', {id: projet.id}) }}">{{ icone('gavel') }} Évaluer ce projet</a>
+                </div>
+            {% endif %}
+
+            {% if is_granted('PROJET_MODIFIER', projet) %}
+                <div class="panneau panneau-action">
+                    <h2>Votre équipe</h2>
+                    <p>{{ statut == 'rejete' ? 'Corrigez le projet à partir du commentaire du jury, puis renvoyez-le.' : 'Ce brouillon n’est visible que par votre équipe.' }}</p>
+                    <form method="post" action="{{ path('app_projet_submit', {id: projet.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                        <button class="btn btn-primaire btn-bloc">{{ icone('send') }} Envoyer au jury</button>
+                    </form>
+                    <a class="btn btn-secondaire btn-bloc" href="{{ path('app_projet_edit', {id: projet.id}) }}">{{ icone('pencil') }} Modifier</a>
+                    {% if is_granted('PROJET_SUPPRIMER', projet) %}
+                        <form method="post" action="{{ path('app_projet_delete', {id: projet.id}) }}" data-confirmer="Supprimer définitivement ce brouillon ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                            <button class="btn btn-texte btn-danger-texte btn-bloc">{{ icone('trash-2') }} Supprimer le brouillon</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% elseif app.user and app.user.equipe == projet.equipe and projet.montantCredit > 0 %}
+                <div class="panneau panneau-action">
+                    <h2>Crédits à rembourser</h2>
+                    <p>{{ projet.montantCredit|tnd }} ont été prêtés à votre équipe pour ce projet.</p>
+                    <a class="btn btn-secondaire btn-bloc" href="{{ path('app_reglements') }}">{{ icone('repeat') }} Voir les remboursements</a>
+                </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Créer un compte{% endblock %}
+
+{% block body %}
+<div class="conteneur acces">
+    <div class="acces-image">
+        <img src="{{ asset('img/illustrations/etape-proposer.svg') }}" alt="" width="200" height="150">
+    </div>
+
+    <div class="acces-formulaire">
+        <h1>Créer un compte</h1>
+        <p class="chapo">Soutenez des projets, ou proposez le vôtre avec une équipe.</p>
+
+        {{ form_start(form, {attr: {class: 'formulaire', novalidate: 'novalidate'}}) }}
+            {{ form_errors(form) }}
+            <fieldset>
+                <legend>Je veux</legend>
+                {{ form_widget(form.profil) }}
+            </fieldset>
+            <div class="bloc-equipe" data-equipe>
+                {{ form_row(form.equipeExistante) }}
+                {{ form_row(form.nouvelleEquipe) }}
+            </div>
+            <div class="champs-cote">
+                {{ form_row(form.prenom) }}
+                {{ form_row(form.nom) }}
+            </div>
+            {{ form_row(form.email) }}
+            <div class="champs-cote">
+                {{ form_row(form.motDePasse.first) }}
+                {{ form_row(form.motDePasse.second) }}
+            </div>
+            {{ form_errors(form.motDePasse) }}
+            <button class="btn btn-primaire btn-bloc btn-grand" type="submit">Créer mon compte</button>
+        {{ form_end(form) }}
+
+        <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    </div>
+</div>
+{% endblock %}

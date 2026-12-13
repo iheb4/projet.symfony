@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Projets{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Les projets</h1>
+            <p class="chapo">Tous les projets ci-dessous ont été approuvés par le jury.</p>
+        </div>
+        <form class="recherche" method="get" action="{{ path('app_projets') }}" role="search">
+            {{ icone('search') }}
+            <label class="sr-only" for="q">Rechercher un projet</label>
+            <input type="search" id="q" name="q" value="{{ recherche }}" placeholder="Titre, équipe, mot-clé">
+            <input type="hidden" name="filtre" value="{{ filtre }}">
+            <button class="btn btn-primaire" type="submit">Rechercher</button>
+        </form>
+    </header>
+
+    <nav class="onglets" aria-label="Filtrer les projets">
+        {% for cle, libelle in filtres %}
+            <a href="{{ path('app_projets', {filtre: cle, q: recherche}) }}" {% if cle == filtre %}aria-current="true"{% endif %}>{{ libelle }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if projets %}
+        <div class="grille-projets">
+            {% for projet in projets %}
+                {{ include('projet/_carte.html.twig') }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>Aucun projet ne correspond{% if recherche %} à « {{ recherche }} »{% endif %}.</p>
+            <a class="btn btn-secondaire" href="{{ path('app_projets') }}">Voir tous les projets</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

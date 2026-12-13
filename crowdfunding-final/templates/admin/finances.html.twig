@@ -1,0 +1,55 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Finances{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Finances</h1>
+        <p class="chapo">Toutes les subventions, leurs paiements et les règlements.</p>
+    </div>
+</header>
+
+<h2>Subventions</h2>
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Date</th><th>Donneur</th><th>Projet</th><th>Type</th><th class="num">Montant</th><th>Paiement</th></tr></thead>
+        <tbody>
+            {% for s in subventions %}
+                <tr>
+                    <td data-label="Date">{{ s.dateSubvention|date('d/m/Y') }}</td>
+                    <td data-label="Donneur">{{ s.user.nomComplet }}</td>
+                    <td data-label="Projet">{{ s.projet.titre }}</td>
+                    <td data-label="Type"><span class="pastille pastille-{{ s.typeSubvention.value }}">{{ s.typeSubvention.label }}</span></td>
+                    <td data-label="Montant" class="num">{{ s.montant|tnd }}</td>
+                    <td data-label="Paiement">
+                        {% if s.paiement %}<span class="reference">{{ s.paiement.reference }}</span>{% else %}<span class="pastille pastille-warning">En attente</span>{% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">Aucune subvention.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Règlements</h2>
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Date</th><th>Référence</th><th>Équipe</th><th>Projet</th><th class="num">Montant</th></tr></thead>
+        <tbody>
+            {% for r in reglements %}
+                <tr>
+                    <td data-label="Date">{{ r.dateReglement|date('d/m/Y') }}</td>
+                    <td data-label="Référence" class="reference">{{ r.reference }}</td>
+                    <td data-label="Équipe">{{ r.equipe.nom }}</td>
+                    <td data-label="Projet">{{ r.subvention.projet.titre }}</td>
+                    <td data-label="Montant" class="num">{{ r.montantReg|tnd }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Aucun règlement.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Modifier {{ equipe.nom }}{% endblock %}
+
+{% block admin %}
+<a class="retour" href="{{ path('app_admin_equipes') }}">{{ icone('arrow-left') }} Équipes</a>
+<header class="page-tete">
+    <div>
+        <h1>{{ equipe.nom }}</h1>
+        <p class="chapo">Type : {{ equipe.typeEquipe.libelle }}</p>
+    </div>
+</header>
+{{ form_start(form, {attr: {class: 'carte formulaire formulaire-court', novalidate: 'novalidate'}}) }}
+    {{ form_row(form.nom) }}
+    {{ form_row(form.description) }}
+    <button class="btn btn-primaire" type="submit">Enregistrer</button>
+{{ form_end(form) }}
+{% endblock %}

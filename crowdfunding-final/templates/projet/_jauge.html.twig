@@ -1,0 +1,9 @@
+{# Barre de collecte en deux parts : dons (vert) et crédits (ambre). #}
+{% set objectif = projet.montant + 0 %}
+{% set partDon = objectif > 0 ? min(100, projet.montantDon / objectif * 100) : 0 %}
+{% set partCredit = objectif > 0 ? min(100 - partDon, projet.montantCredit / objectif * 100) : 0 %}
+<div class="jauge" role="img"
+     aria-label="{{ projet.pourcentage }} % de l’objectif : {{ projet.montantDon|tnd }} de dons et {{ projet.montantCredit|tnd }} de crédits">
+    {% if partDon > 0 %}<span class="jauge-don" style="width: {{ partDon|number_format(2, '.', '') }}%"></span>{% endif %}
+    {% if partCredit > 0 %}<span class="jauge-credit" style="width: {{ partCredit|number_format(2, '.', '') }}%"></span>{% endif %}
+</div>

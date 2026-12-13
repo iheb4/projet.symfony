@@ -1,0 +1,34 @@
+{# Rendu des formulaires : libellé, champ, erreurs puis aide. #}
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row_render -%}
+    {%- set row_attr = row_attr|merge({class: (row_attr.class|default('') ~ ' champ' ~ (errors|length > 0 ? ' champ-invalide' : ''))|trim}) -%}
+    <div{% with {attr: row_attr} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
+    </div>
+{%- endblock form_row_render -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="erreurs">
+            {%- for error in errors -%}
+                <li id="{{ id ~ '_error' ~ loop.index }}">{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' choix')|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form %}
+            <label class="choix-option">
+                {{- form_widget(child) -}}
+                <span>{{ child.vars.label }}</span>
+            </label>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}

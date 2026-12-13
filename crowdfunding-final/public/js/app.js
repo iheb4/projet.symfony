@@ -1,0 +1,190 @@
+// Petites interactions de l'interface (aucune dépendance).
+document.documentElement.classList.add('js');
+
+// Menu mobile
+const boutonMenu = document.querySelector('[data-menu]');
+if (boutonMenu) {
+    const menu = document.getElementById(boutonMenu.getAttribute('aria-controls'));
+    boutonMenu.addEventListener('click', () => {
+        const ouvert = menu.classList.toggle('ouvert');
+        boutonMenu.setAttribute('aria-expanded', String(ouvert));
+    });
+}
+
+document.addEventListener('click', (e) => {
+    // Fermer le menu du compte en cliquant à côté
+    document.querySelectorAll('details[data-fermer-dehors][open]').forEach((d) => {
+        if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+
+    // Fermer un message flash
+    const fermer = e.target.closest('[data-fermer]');
+    if (fermer) fermer.closest('.flash').remove();
+
+    // Montants proposés
+    const rapide = e.target.closest('[data-montant]');
+    if (rapide) {
+        const champ = document.getElementById(rapide.parentElement.dataset.cible);
+        champ.value = rapide.dataset.montant;
+        champ.focus();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('details[data-fermer-dehors][open]').forEach((d) => d.removeAttribute('open'));
+    }
+});
+
+// Confirmation avant les actions irréversibles : fenêtre aux couleurs du site
+// (à la place de window.confirm, dont le style ne peut pas être modifié).
+const creer = (balise, classe, texte) => {
+    const element = document.createElement(balise);
+    element.className = classe;
+    if (texte) element.textContent = texte;
+    return element;
+};
+
+const demanderConfirmation = (message, surAccord) => {
+    const verbe = message.split(' ')[0];
+    const reglage = {
+        Supprimer: { titre: 'Confirmer la suppression', oui: 'Supprimer', non: 'Annuler', style: 'btn-danger' },
+        Clôturer: { titre: 'Clôturer la collecte', oui: 'Clôturer', non: 'Annuler', style: 'btn-primaire' },
+        Déconnecter: { titre: 'Fermer les sessions', oui: 'Déconnecter', non: 'Annuler', style: 'btn-danger' },
+        Annuler: { titre: 'Annuler l’engagement', oui: 'Oui, annuler', non: 'Non, garder', style: 'btn-danger' },
+    }[verbe] || { titre: 'Confirmation', oui: 'Confirmer', non: 'Annuler', style: 'btn-primaire' };
+
+    const fenetre = creer('dialog', 'confirmation');
+    fenetre.setAttribute('aria-labelledby', 'confirmation-titre');
+    fenetre.setAttribute('aria-describedby', 'confirmation-message');
+    const titre = creer('h2', '', reglage.titre);
+    titre.id = 'confirmation-titre';
+    const texte = creer('p', '', message);
+    texte.id = 'confirmation-message';
+    const non = creer('button', 'btn btn-secondaire', reglage.non);
+    const oui = creer('button', 'btn ' + reglage.style, reglage.oui);
+    non.type = oui.type = 'button';
+    non.autofocus = true; // Entrée ne supprime rien par accident
+    const actions = creer('div', 'confirmation-actions');
+    actions.append(non, oui);
+    const corps = creer('div', 'confirmation-corps');
+    corps.append(titre, texte, actions);
+    const symbole = creer('div', 'confirmation-symbole', '!');
+    symbole.setAttribute('aria-hidden', 'true');
+    fenetre.append(symbole, corps);
+
+    non.addEventListener('click', () => fenetre.close());
+    oui.addEventListener('click', () => {
+        fenetre.close();
+        surAccord();
+    });
+    // Un clic sur le fond sombre ferme la fenêtre.
+    fenetre.addEventListener('click', (e) => e.target === fenetre && fenetre.close());
+    fenetre.addEventListener('close', () => fenetre.remove());
+    document.body.appendChild(fenetre);
+    fenetre.showModal();
+};
+
+document.addEventListener('submit', (e) => {
+    const formulaire = e.target;
+    const message = formulaire.dataset.confirmer;
+    if (!message || formulaire.dataset.accord) return;
+    e.preventDefault();
+    const bouton = e.submitter;
+    demanderConfirmation(message, () => {
+        formulaire.dataset.accord = '1';
+        formulaire.requestSubmit(bouton);
+        delete formulaire.dataset.accord;
+    });
+});
+
+// Inscription : les champs d'équipe ne concernent que les développeurs
+const blocEquipe = document.querySelector('[data-equipe]');
+if (blocEquipe) {
+    const choix = document.querySelectorAll('input[name="inscription[profil]"]');
+    const actualiser = () => {
+        const selection = document.querySelector('input[name="inscription[profil]"]:checked');
+        blocEquipe.hidden = !selection || selection.value !== 'developpeur';
+    };
+    choix.forEach((c) => c.addEventListener('change', actualiser));
+    actualiser();
+}
+
+// Info-bulles des graphiques
+let bulle = null;
+const montrer = (cible, x, y) => {
+    if (!bulle) {
+        bulle = document.createElement('div');
+        bulle.className = 'bulle';
+        bulle.setAttribute('role', 'tooltip');
+        document.body.appendChild(bulle);
+    }
+    bulle.textContent = cible.dataset.bulle;
+    const { offsetWidth: l, offsetHeight: h } = bulle;
+    bulle.style.left = Math.max(8, Math.min(window.innerWidth - l - 8, x - l / 2)) + 'px';
+    bulle.style.top = Math.max(8, y - h - 12) + 'px';
+};
+const cacher = () => {
+    if (bulle) {
+        bulle.remove();
+        bulle = null;
+    }
+};
+document.addEventListener('pointermove', (e) => {
+    const cible = e.target.closest('[data-bulle]');
+    if (cible) montrer(cible, e.clientX, e.clientY);
+    else cacher();
+});
+document.addEventListener('focusin', (e) => {
+    const cible = e.target.closest('[data-bulle]');
+    if (cible) {
+        const r = cible.getBoundingClientRect();
+        montrer(cible, r.left + r.width / 2, r.top);
+    }
+});
+document.addEventListener('focusout', cacher);
+window.addEventListener('scroll', cacher, { passive: true });
+
+// Animations : apparition au défilement et compteurs.
+// Rien n'est masqué sans JavaScript ou si l'utilisateur demande moins d'animations.
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const blocs = document.querySelectorAll(
+        '.carte-projet, .etapes li, .ligne-projet, .credit, .tableau-cadre, .graphique, .decision, .avis, .section-tete, .bande h2'
+    );
+    const apparition = new IntersectionObserver((entrees) => {
+        entrees.filter((e) => e.isIntersecting).forEach((e, i) => {
+            apparition.unobserve(e.target);
+            e.target.style.transitionDelay = i * 90 + 'ms';
+            e.target.classList.add('visible');
+            // Une fois affiché, le bloc reprend ses effets de survol habituels.
+            setTimeout(() => {
+                e.target.classList.remove('apparait', 'visible');
+                e.target.style.transitionDelay = '';
+            }, 700 + i * 90);
+        });
+    }, { threshold: 0.08 });
+    blocs.forEach((bloc) => {
+        if (!bloc.closest('details') && bloc.getBoundingClientRect().top > window.innerHeight * 0.92) {
+            bloc.classList.add('apparait');
+            apparition.observe(bloc);
+        }
+    });
+
+    // Compteurs : le premier nombre du texte monte de 0 à sa valeur.
+    const compter = (element) => {
+        const texte = element.textContent;
+        const trouve = texte.match(/\d+(?:[\s  ]\d{3})*/);
+        if (!trouve) return;
+        const cible = Number(trouve[0].replace(/\D/g, ''));
+        if (!cible) return;
+        const debut = performance.now();
+        const image = (maintenant) => {
+            const t = Math.min(1, (maintenant - debut) / 900);
+            const valeur = Math.round(cible * (1 - Math.pow(1 - t, 3))).toLocaleString('fr-FR');
+            element.textContent = t < 1 ? texte.replace(trouve[0], valeur) : texte;
+            if (t < 1) requestAnimationFrame(image);
+        };
+        requestAnimationFrame(image);
+    };
+    document.querySelectorAll('.stats dd, .panneau-montant, .hero-chiffres strong').forEach(compter);
+}

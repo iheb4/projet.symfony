@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Nouveau message{% endblock %}
+
+{% block body %}
+<div class="conteneur page etroit">
+    <a class="retour" href="{{ path('app_messages') }}">{{ icone('arrow-left') }} Messages</a>
+    <header class="page-tete">
+        <h1>Nouveau message</h1>
+    </header>
+    {{ form_start(form, {attr: {class: 'carte formulaire', novalidate: 'novalidate'}}) }}
+        {{ form_row(form.destinataire) }}
+        {{ form_row(form.sujet) }}
+        {{ form_row(form.contenu) }}
+        <button class="btn btn-primaire" type="submit">{{ icone('send') }} Envoyer</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

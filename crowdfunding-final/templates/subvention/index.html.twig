@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Mes subventions{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Mes subventions</h1>
+            <p class="chapo">Vos dons et vos crédits, avec leur remboursement.</p>
+        </div>
+    </header>
+
+    {% if subventions %}
+        {{ include('subvention/_tableau.html.twig', {liste: subventions}) }}
+
+        {% set reglements = [] %}
+        {% for s in subventions %}{% for r in s.reglements %}{% set reglements = reglements|merge([r]) %}{% endfor %}{% endfor %}
+        {% if reglements %}
+            <h2>Remboursements reçus</h2>
+            <div class="tableau-cadre">
+                <table class="tableau">
+                    <thead><tr><th>Date</th><th>Référence</th><th>Projet</th><th>Équipe</th><th class="num">Montant</th></tr></thead>
+                    <tbody>
+                        {% for r in reglements|sort((a, b) => b.dateReglement <=> a.dateReglement) %}
+                            <tr>
+                                <td data-label="Date">{{ r.dateReglement|date('d/m/Y') }}</td>
+                                <td data-label="Référence" class="reference">{{ r.reference }}</td>
+                                <td data-label="Projet">{{ r.subvention.projet.titre }}</td>
+                                <td data-label="Équipe">{{ r.equipe.nom }}</td>
+                                <td data-label="Montant" class="num">{{ r.montantReg|tnd }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>Vous n’avez pas encore soutenu de projet.</p>
+            <a class="btn btn-primaire" href="{{ path('app_projets', {filtre: 'ouverts'}) }}">Voir les collectes en cours</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

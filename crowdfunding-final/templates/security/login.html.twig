@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Connexion{% endblock %}
+
+{% block body %}
+<div class="conteneur acces">
+    <div class="acces-image">
+        <img src="{{ asset('img/illustrations/hero.svg') }}" alt="" width="640" height="540">
+    </div>
+
+    <div class="acces-formulaire">
+        <h1>Se connecter</h1>
+        <p class="chapo">Retrouvez vos projets, vos subventions et vos messages.</p>
+
+        {% if erreur %}
+            <div class="flash flash-error" role="alert">
+                {{ icone('circle-alert') }}
+                <p>{{ erreur.messageKey|trans(erreur.messageData, 'security') }}</p>
+            </div>
+        {% endif %}
+
+        <form class="formulaire" method="post" action="{{ path('app_login') }}">
+            <div class="champ">
+                <label for="username">Adresse e-mail</label>
+                <input type="email" id="username" name="_username" value="{{ dernier_email }}" autocomplete="email" required autofocus>
+            </div>
+            <div class="champ">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button class="btn btn-primaire btn-bloc btn-grand" type="submit">{{ icone('log-in') }} Se connecter</button>
+        </form>
+
+        <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+    </div>
+</div>
+{% endblock %}

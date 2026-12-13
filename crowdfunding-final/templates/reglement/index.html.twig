@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Remboursements{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Remboursements</h1>
+            <p class="chapo">Les crédits reçus par l’équipe, à rembourser par des règlements.</p>
+        </div>
+    </header>
+
+    <dl class="stats">
+        <div><dt>Emprunté</dt><dd>{{ total|tnd }}</dd></div>
+        <div><dt>Remboursé</dt><dd>{{ rembourse|tnd }}</dd></div>
+        <div><dt>Reste à payer</dt><dd>{{ reste|tnd }}</dd></div>
+    </dl>
+
+    {% for credit in credits %}
+        <article class="carte credit">
+            <div>
+                <h3><a href="{{ path('app_projet_show', {id: credit.projet.id}) }}">{{ credit.projet.titre }}</a></h3>
+                <p class="discret">Prêté par {{ credit.user.nomComplet }} le {{ credit.dateSubvention|date_fr }}</p>
+            </div>
+            <div class="credit-suivi">
+                <p><strong>{{ credit.montantRembourse|tnd }}</strong> remboursés sur {{ credit.montant|tnd }}</p>
+                <div class="mini-jauge"><span style="width: {{ credit.pourcentageRembourse }}%"></span></div>
+            </div>
+            {% if credit.resteARembourser > 0 %}
+                <form class="reglement-form" method="post" action="{{ path('app_reglement_new', {id: credit.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                    <label for="montant-{{ credit.id }}">Montant (TND)</label>
+                    <div>
+                        <input id="montant-{{ credit.id }}" name="montant" type="text" inputmode="decimal" value="{{ credit.resteARembourser }}" required>
+                        <button class="btn btn-primaire" type="submit">Rembourser</button>
+                    </div>
+                </form>
+            {% else %}
+                <span class="pastille pastille-success">Remboursé</span>
+            {% endif %}
+        </article>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>Aucun crédit à rembourser pour le moment.</p>
+        </div>
+    {% endfor %}
+
+    {% if historique %}
+        <h2>Historique des règlements</h2>
+        <div class="tableau-cadre">
+            <table class="tableau">
+                <thead><tr><th>Date</th><th>Référence</th><th>Projet</th><th>Prêteur</th><th class="num">Montant</th></tr></thead>
+                <tbody>
+                    {% for r in historique %}
+                        <tr>
+                            <td data-label="Date">{{ r.dateReglement|date('d/m/Y') }}</td>
+                            <td data-label="Référence" class="reference">{{ r.reference }}</td>
+                            <td data-label="Projet">{{ r.subvention.projet.titre }}</td>
+                            <td data-label="Prêteur">{{ r.subvention.user.nomComplet }}</td>
+                            <td data-label="Montant" class="num">{{ r.montantReg|tnd }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

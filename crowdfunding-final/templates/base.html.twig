@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173F7A">
+    <title>{% block titre %}Financement participatif{% endblock %} | CrowdFund</title>
+    <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('fonts/figtree-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script src="{{ asset('js/app.js') }}" defer></script>
+</head>
+<body>
+<a class="aller-contenu" href="#contenu">Aller au contenu</a>
+
+{% set route = app.request.attributes.get('_route') %}
+<header class="entete">
+    <div class="conteneur entete-ligne">
+        <a class="marque" href="{{ path('app_home') }}">
+            <img src="{{ asset('img/logo.svg') }}" alt="" width="34" height="34">
+            <span>CrowdFund</span>
+        </a>
+
+        <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu" data-menu>
+            {{ icone('menu') }}<span class="sr-only">Ouvrir le menu</span>
+        </button>
+
+        <div class="menu" id="menu">
+            <nav class="menu-liens" aria-label="Navigation principale">
+                <a href="{{ path('app_projets') }}" {% if route starts with 'app_projet' %}aria-current="page"{% endif %}>Projets</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin') }}" {% if route starts with 'app_admin' %}aria-current="page"{% endif %}>Administration</a>
+                {% elseif is_granted('ROLE_JURY') %}
+                    <a href="{{ path('app_jury') }}" {% if route starts with 'app_jury' %}aria-current="page"{% endif %}>Évaluations</a>
+                {% elseif is_granted('ROLE_DEV') %}
+                    <a href="{{ path('app_dashboard') }}" {% if route == 'app_dashboard' %}aria-current="page"{% endif %}>Tableau de bord</a>
+                    <a href="{{ path('app_reglements') }}" {% if route starts with 'app_reglement' %}aria-current="page"{% endif %}>Remboursements</a>
+                {% elseif is_granted('ROLE_DONNEUR') %}
+                    <a href="{{ path('app_dashboard') }}" {% if route == 'app_dashboard' %}aria-current="page"{% endif %}>Tableau de bord</a>
+                    <a href="{{ path('app_subventions') }}" {% if route starts with 'app_subvention' or route == 'app_paiement' %}aria-current="page"{% endif %}>Mes subventions</a>
+                {% else %}
+                    <a href="{{ path('app_home') }}#comment">Comment ça marche</a>
+                {% endif %}
+            </nav>
+
+            <div class="menu-compte">
+                {% if app.user %}
+                    {% set nonLus = messages_non_lus() %}
+                    <a class="bouton-icone" href="{{ path('app_messages') }}" aria-label="Messages{% if nonLus %}, {{ nonLus }} non lu(s){% endif %}">
+                        {{ icone('mail') }}
+                        {% if nonLus %}<span class="badge" aria-hidden="true">{{ nonLus }}</span>{% endif %}
+                        <span class="libelle-mobile">Messages</span>
+                    </a>
+                    <details class="compte" data-fermer-dehors>
+                        <summary>
+                            <span class="avatar">{{ app.user.initiales }}</span>
+                            <span class="compte-nom">{{ app.user.prenom }}</span>
+                            {{ icone('chevron-down') }}
+                        </summary>
+                        <div class="compte-menu">
+                            <p><strong>{{ app.user.nomComplet }}</strong><span>{{ app.user.equipe.nom }}</span></p>
+                            <a href="{{ path('app_profil') }}">{{ icone('user') }} Mon profil</a>
+                            <a href="{{ path('app_equipe') }}">{{ icone('users') }} Mon équipe</a>
+                            <a href="{{ logout_path() }}">{{ icone('log-out') }} Se déconnecter</a>
+                        </div>
+                    </details>
+                {% else %}
+                    <a class="btn btn-texte" href="{{ path('app_login') }}">Se connecter</a>
+                    <a class="btn btn-primaire" href="{{ path('app_register') }}">Créer un compte</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="contenu">
+    {% set flashes = app.flashes %}
+    {% if flashes %}
+        <div class="conteneur flashes" role="status">
+            {% for type, messages in flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}">
+                        {{ icone(type == 'success' ? 'circle-check' : (type == 'error' ? 'circle-alert' : 'info')) }}
+                        <p>{{ message }}</p>
+                        <button type="button" class="flash-fermer" aria-label="Fermer le message" data-fermer>{{ icone('x') }}</button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="pied">
+    <div class="conteneur pied-grille">
+        <div>
+            <a class="marque" href="{{ path('app_home') }}">
+                <img src="{{ asset('img/logo.svg') }}" alt="" width="30" height="30">
+                <span>CrowdFund</span>
+            </a>
+            <p>Le financement participatif des projets d’ici, en don ou en crédit.</p>
+        </div>
+        <nav aria-label="Liens du pied de page">
+            <a href="{{ path('app_projets') }}">Tous les projets</a>
+            <a href="{{ path('app_home') }}#comment">Comment ça marche</a>
+            {% if not app.user %}<a href="{{ path('app_register', {profil: 'developpeur'}) }}">Proposer un projet</a>{% endif %}
+        </nav>
+        <p class="pied-note">Projet universitaire : les paiements sont simulés, aucune somme réelle n’est prélevée.</p>
+    </div>
+</footer>
+</body>
+</html>

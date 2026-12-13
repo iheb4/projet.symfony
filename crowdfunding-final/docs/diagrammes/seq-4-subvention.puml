@@ -1,0 +1,30 @@
+@startuml seq-4-subvention
+!include _style.iuml
+title Séquence 4 — Subventionner un projet et payer
+
+actor Donneur as D
+participant "ProjetController" as PC
+participant "Financement" as F
+participant "SubventionController" as SC
+database "Base de données" as BD
+
+D -> PC : GET /projets/{id}
+PC --> D : fiche projet + formulaire (type, montant)
+D -> PC : POST (crédit ou gratuit, montant)
+PC -> F : subventionner(donneur, projet, montant, type)
+F -> F : verifierMontant()\nprojet approuvé, ouvert, montant ≤ reste
+alt montant refusé
+  F --> PC : RegleMetierException
+  PC --> D : 422 + message
+else
+  F -> BD : persist(Subvention)
+  PC --> D : redirection /subventions/{id}/paiement
+  D -> SC : POST (moyen de paiement)
+  SC -> F : payer(subvention, methode)
+  F -> BD : persist(Paiement) (simulé)
+  opt objectif atteint
+    F -> BD : projet.status = finance
+  end
+  SC --> D : confirmation + référence PAY-…
+end
+@enduml

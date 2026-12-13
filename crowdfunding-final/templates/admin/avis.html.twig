@@ -1,0 +1,36 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Avis{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Avis</h1>
+        <p class="chapo">Un avis masqué n’est plus visible sur la page du projet.</p>
+    </div>
+</header>
+
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Auteur</th><th>Projet</th><th class="num">Note</th><th>Avis</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+            {% for a in avis %}
+                <tr class="{{ a.visible ? '' : 'ligne-masquee' }}">
+                    <td data-label="Auteur">{{ a.auteur.nomComplet }}{% if a.duJury %} <span class="pastille pastille-primary">Jury</span>{% endif %}</td>
+                    <td data-label="Projet"><a href="{{ path('app_projet_show', {id: a.projet.id}) }}">{{ a.projet.titre }}</a></td>
+                    <td data-label="Note" class="num">{{ a.note }}/5</td>
+                    <td data-label="Avis">{{ a.contenu }}</td>
+                    <td class="actions-cellule">
+                        <form method="post" action="{{ path('app_admin_avis_visibilite', {id: a.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                            <button class="bouton-icone" aria-label="{{ a.visible ? 'Masquer' : 'Afficher' }} l’avis de {{ a.auteur.nomComplet }}">{{ icone(a.visible ? 'eye-off' : 'eye') }}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">Aucun avis.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead>
+            <tr>
+                <th>Projet</th>
+                <th>Type</th>
+                <th class="num">Montant</th>
+                <th>Date</th>
+                <th>Suivi</th>
+                <th><span class="sr-only">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in liste %}
+                <tr>
+                    <td data-label="Projet"><a href="{{ path('app_projet_show', {id: s.projet.id}) }}">{{ s.projet.titre }}</a></td>
+                    <td data-label="Type">
+                        <span class="pastille pastille-{{ s.typeSubvention.value }}">{{ s.typeSubvention.label }}</span>
+                    </td>
+                    <td data-label="Montant" class="num">{{ s.montant|tnd }}</td>
+                    <td data-label="Date">{{ s.dateSubvention|date('d/m/Y') }}</td>
+                    <td data-label="Suivi">
+                        {% if not s.payee %}
+                            <span class="pastille pastille-warning">À payer</span>
+                        {% elseif not s.credit %}
+                            <span class="discret">Payé ({{ s.paiement.methode.label }})</span>
+                        {% elseif s.remboursee %}
+                            <span class="pastille pastille-success">Remboursé</span>
+                        {% else %}
+                            <span class="discret">Remboursé à {{ s.pourcentageRembourse }} %</span>
+                            <div class="mini-jauge"><span style="width: {{ s.pourcentageRembourse }}%"></span></div>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cellule">
+                        {% if not s.payee %}
+                            <a class="btn btn-primaire btn-petit" href="{{ path('app_paiement', {id: s.id}) }}">Payer</a>
+                            <form method="post" action="{{ path('app_subvention_cancel', {id: s.id}) }}" data-confirmer="Annuler cet engagement ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="btn btn-texte btn-petit">Annuler</button>
+                            </form>
+                        {% elseif s.paiement %}
+                            <span class="reference">{{ s.paiement.reference }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

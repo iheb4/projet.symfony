@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Bonjour {{ app.user.prenom }}</h1>
+            <p class="chapo">{{ app.user.equipe.nom }}</p>
+        </div>
+        <a class="btn btn-primaire" href="{{ path('app_projet_new') }}">{{ icone('plus') }} Nouveau projet</a>
+    </header>
+
+    <dl class="stats">
+        <div><dt>Collecté par l’équipe</dt><dd>{{ collecte|tnd }}</dd></div>
+        <div><dt>Crédits à rembourser</dt><dd>{{ aRembourser|tnd }}</dd></div>
+        <div><dt>Projets</dt><dd>{{ projets|length }}</dd></div>
+        <div><dt>Brouillons</dt><dd>{{ brouillons }}</dd></div>
+    </dl>
+
+    <h2>Les projets de l’équipe</h2>
+    {% if projets %}
+        <div class="liste">
+            {% for projet in projets %}
+                <article class="ligne-projet">
+                    <img src="{{ couverture(projet) }}" alt="">
+                    <div class="ligne-corps">
+                        <h3><a href="{{ path('app_projet_show', {id: projet.id}) }}">{{ projet.titre }}</a></h3>
+                        <span class="pastille pastille-{{ projet.status.couleur }}">{{ projet.status.label }}</span>
+                        {% if projet.approuved %}
+                            {{ include('projet/_jauge.html.twig') }}
+                            <p class="discret">{{ projet.montantCollecte|tnd }} sur {{ projet.montant|tnd }}</p>
+                        {% else %}
+                            <p class="discret">Objectif : {{ projet.montant|tnd }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="ligne-actions">
+                        {% if projet.status.estModifiable %}
+                            <a class="btn btn-secondaire" href="{{ path('app_projet_edit', {id: projet.id}) }}">{{ icone('pencil') }} Modifier</a>
+                        {% endif %}
+                        <a class="btn btn-texte" href="{{ path('app_projet_show', {id: projet.id}) }}">Voir</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>Votre équipe n’a pas encore de projet.</p>
+            <a class="btn btn-primaire" href="{{ path('app_projet_new') }}">{{ icone('plus') }} Proposer le premier</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

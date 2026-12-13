@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Évaluer « {{ projet.titre }} »{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <a class="retour" href="{{ path('app_jury') }}">{{ icone('arrow-left') }} Évaluations</a>
+
+    <div class="deux-colonnes">
+        <article class="carte">
+            <img class="evaluation-image" src="{{ couverture(projet) }}" alt="">
+            <h1>{{ projet.titre }}</h1>
+            <p class="discret">{{ projet.equipe.nom }}, proposé par {{ projet.createur.nomComplet }}</p>
+            <dl class="chiffres-cles">
+                <div><dt>Montant demandé</dt><dd>{{ projet.montant|tnd }}</dd></div>
+                <div><dt>Durée</dt><dd>{{ projet.duree }} jours</dd></div>
+                <div><dt>Membres</dt><dd>{{ projet.equipe.membres|length }}</dd></div>
+            </dl>
+            <div class="texte">{{ projet.description|nl2br }}</div>
+        </article>
+
+        <aside class="panneau panneau-collant">
+            <h2>Votre décision</h2>
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_row(form.note) }}
+                {{ form_row(form.commentaire) }}
+                <div class="actions actions-pile">
+                    {{ form_widget(form.approuver) }}
+                    {{ form_widget(form.refuser) }}
+                </div>
+            {{ form_end(form) }}
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Protection CSRF sans session : le jeton est validé grâce à l'en-tête d'origine du navigateur.
+framework:
+    form:
+        csrf_protection:
+            token_id: submit
+
+    csrf_protection:
+        stateless_token_ids:
+            - submit
+            - authenticate
+            - logout
+            - action

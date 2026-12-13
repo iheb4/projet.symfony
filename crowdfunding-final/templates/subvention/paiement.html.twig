@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Paiement{% endblock %}
+
+{% block body %}
+<div class="conteneur page etroit">
+    <a class="retour" href="{{ path('app_projet_show', {id: projet.id}) }}">{{ icone('arrow-left') }} Retour au projet</a>
+    <header class="page-tete">
+        <h1>Paiement</h1>
+    </header>
+
+    <div class="carte recap">
+        <img src="{{ couverture(projet) }}" alt="" width="160" height="100">
+        <div>
+            <p class="discret">{{ projet.titre }}</p>
+            <p class="recap-montant">{{ subvention.montant|tnd }}</p>
+            <span class="pastille pastille-{{ subvention.typeSubvention.value }}">{{ subvention.typeSubvention.label }}</span>
+        </div>
+    </div>
+
+    {% if subvention.credit %}
+        <p class="note-panneau">{{ icone('repeat') }} L’équipe « {{ projet.equipe.nom }} » vous remboursera par des règlements, visibles dans « Mes subventions ».</p>
+    {% endif %}
+
+    {{ form_start(form, {attr: {class: 'formulaire'}}) }}
+        <fieldset>
+            <legend>Moyen de paiement</legend>
+            {{ form_widget(form.methode) }}
+            {{ form_errors(form.methode) }}
+        </fieldset>
+        <p class="note-securite">{{ icone('lock') }} Paiement simulé : aucune donnée bancaire n’est demandée ni enregistrée.</p>
+        <button class="btn btn-primaire btn-bloc btn-grand" type="submit">Payer {{ subvention.montant|tnd }}</button>
+    {{ form_end(form) }}
+
+    <form method="post" action="{{ path('app_subvention_cancel', {id: subvention.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <button class="btn btn-texte btn-bloc">Annuler mon engagement</button>
+    </form>
+</div>
+{% endblock %}

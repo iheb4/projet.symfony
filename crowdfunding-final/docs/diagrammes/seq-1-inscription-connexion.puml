@@ -1,0 +1,40 @@
+@startuml seq-1-inscription-connexion
+!include _style.iuml
+title Séquence 1 — Inscription et connexion
+
+actor Visiteur as V
+participant "RegistrationController" as R
+participant "InscriptionType" as F
+participant "EquipeRepository" as E
+participant "UserPasswordHasher" as H
+database "Base de données" as BD
+participant "Security\n(form_login)" as S
+
+V -> R : GET /inscription
+R --> V : formulaire (profil, identité, mot de passe)
+V -> R : POST /inscription
+R -> F : handleRequest() / isValid()
+alt formulaire invalide
+  R --> V : 422 + messages d'erreur
+else profil « donneur »
+  R -> E : communauteDonneurs()
+  E --> R : équipe de type « donneur »
+else profil « développeur »
+  R -> E : rejoindre une équipe existante\nou en créer une (type « dev »)
+  E --> R : équipe
+end
+R -> H : hashPassword(user, motDePasse)
+R -> BD : persist(user) ; flush()
+R -> S : login(user)
+R --> V : redirection /tableau-de-bord
+
+== Connexion ==
+V -> S : POST /connexion (e-mail, mot de passe, jeton CSRF)
+S -> BD : chercher l'utilisateur par e-mail
+BD --> S : User + Équipe + TypeÉquipe
+alt identifiants corrects
+  S --> V : session ouverte, rôle = type d'équipe
+else
+  S --> V : retour au formulaire avec l'erreur
+end
+@enduml

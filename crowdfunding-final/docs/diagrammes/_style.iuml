@@ -1,0 +1,45 @@
+skinparam dpi 150
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontColor #172033
+skinparam defaultFontSize 13
+skinparam ArrowColor #2A3654
+skinparam ArrowThickness 1.2
+skinparam TitleFontSize 17
+skinparam TitleFontStyle bold
+skinparam TitleFontColor #173F7A
+skinparam actor {
+  BackgroundColor #E9F0FB
+  BorderColor #173F7A
+}
+skinparam usecase {
+  BackgroundColor #F5F8FE
+  BorderColor #173F7A
+}
+skinparam package {
+  BorderColor #B9C7E2
+  FontColor #173F7A
+  FontStyle bold
+  BackgroundColor #FFFFFF
+}
+skinparam rectangle {
+  BorderColor #173F7A
+}
+skinparam note {
+  BackgroundColor #FFF8E8
+  BorderColor #C27C00
+}
+skinparam sequence {
+  ParticipantBackgroundColor #E9F0FB
+  ParticipantBorderColor #173F7A
+  ActorBackgroundColor #E9F0FB
+  ActorBorderColor #173F7A
+  LifeLineBorderColor #8FA0C2
+  LifeLineBackgroundColor #E9F0FB
+  GroupBackgroundColor #E9F0FB
+  GroupBorderColor #173F7A
+  GroupHeaderFontColor #173F7A
+  DividerBackgroundColor #FFFFFF
+  MessageAlign left
+}

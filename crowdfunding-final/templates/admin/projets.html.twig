@@ -1,0 +1,43 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Projets{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Projets</h1>
+        <p class="chapo">Clôturez une collecte, ou supprimez un projet qui n’a reçu aucun argent.</p>
+    </div>
+</header>
+
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Projet</th><th>Équipe</th><th>Statut</th><th class="num">Collecté</th><th class="num">Objectif</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+            {% for p in projets %}
+                <tr>
+                    <td data-label="Projet"><a href="{{ path('app_projet_show', {id: p.id}) }}">{{ p.titre }}</a></td>
+                    <td data-label="Équipe">{{ p.equipe.nom }}</td>
+                    <td data-label="Statut"><span class="pastille pastille-{{ p.status.couleur }}">{{ p.status.label }}</span></td>
+                    <td data-label="Collecté" class="num">{{ p.montantCollecte|tnd }}</td>
+                    <td data-label="Objectif" class="num">{{ p.montant|tnd }}</td>
+                    <td class="actions-cellule">
+                        {% if p.status.value in ['approuve', 'finance'] %}
+                            <form method="post" action="{{ path('app_admin_projet_cloturer', {id: p.id}) }}" data-confirmer="Clôturer « {{ p.titre }} » ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="btn btn-secondaire btn-petit">Clôturer</button>
+                            </form>
+                        {% endif %}
+                        {% if p.subventionsPayees is empty %}
+                            <form method="post" action="{{ path('app_admin_projet_supprimer', {id: p.id}) }}" data-confirmer="Supprimer définitivement « {{ p.titre }} » ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="bouton-icone bouton-danger" aria-label="Supprimer {{ p.titre }}">{{ icone('trash-2') }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

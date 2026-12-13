@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ message.sujet }}{% endblock %}
+
+{% block body %}
+<div class="conteneur page etroit-large">
+    <a class="retour" href="{{ path('app_messages') }}">{{ icone('arrow-left') }} Messages</a>
+    <article class="carte message">
+        <h1>{{ message.sujet }}</h1>
+        <p class="discret">
+            De <strong>{{ message.expediteur.nomComplet }}</strong> ({{ message.expediteur.equipe.nom }})
+            à <strong>{{ message.destinataire.nomComplet }}</strong>, le {{ message.dateEnvoi|date_fr(true) }}
+        </p>
+        <div class="texte">{{ message.contenu|nl2br }}</div>
+        {% if message.destinataire == app.user %}
+            <a class="btn btn-secondaire" href="{{ path('app_message_new', {a: message.expediteur.id, sujet: message.sujet starts with 'Re : ' ? message.sujet : 'Re : ' ~ message.sujet}) }}">{{ icone('send') }} Répondre</a>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

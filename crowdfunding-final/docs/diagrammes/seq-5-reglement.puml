@@ -1,0 +1,25 @@
+@startuml seq-5-reglement
+!include _style.iuml
+title Séquence 5 — Rembourser un crédit (règlement)
+
+actor "Membre de l'équipe" as D
+participant "ReglementController" as C
+participant "SubventionRepository" as R
+participant "Financement" as F
+database "Base de données" as BD
+
+D -> C : GET /remboursements
+C -> R : findCreditsARembourser(équipe)
+R --> C : subventions « crédit » payées
+C --> D : emprunté, remboursé, reste à payer
+D -> C : POST /remboursements/{subvention} (montant)
+C -> F : rembourser(subvention, membre, montant)
+F -> F : équipe du projet ?\ncrédit payé ?\nmontant ≤ reste ?
+alt règle non respectée
+  F --> C : RegleMetierException
+  C --> D : message d'erreur
+else
+  F -> BD : persist(Reglement : montantReg, équipe, subvention)
+  C --> D : confirmation + référence REG-…
+end
+@enduml

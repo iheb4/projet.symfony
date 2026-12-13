@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>Bonjour {{ app.user.prenom }}</h1>
+            <p class="chapo">Voici où en sont vos soutiens.</p>
+        </div>
+        <a class="btn btn-primaire" href="{{ path('app_projets', {filtre: 'ouverts'}) }}">{{ icone('heart') }} Soutenir un projet</a>
+    </header>
+
+    <dl class="stats">
+        <div><dt>Donné</dt><dd>{{ donne|tnd }}</dd></div>
+        <div><dt>Prêté</dt><dd>{{ prete|tnd }}</dd></div>
+        <div><dt>Encore à recevoir</dt><dd>{{ aRecevoir|tnd }}</dd></div>
+        <div><dt>Subventions</dt><dd>{{ subventions|filter(s => s.payee)|length }}</dd></div>
+    </dl>
+
+    {% if enAttente %}
+        <section class="alerte">
+            <h2>À payer</h2>
+            {% for s in enAttente %}
+                <div class="alerte-ligne">
+                    <p><strong>{{ s.montant|tnd }}</strong> pour « {{ s.projet.titre }} »</p>
+                    <a class="btn btn-primaire btn-petit" href="{{ path('app_paiement', {id: s.id}) }}">Payer</a>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if subventions %}
+        <section>
+            <div class="section-tete">
+                <h2>Dernières subventions</h2>
+                <a class="lien-suite" href="{{ path('app_subventions') }}">Tout voir {{ icone('chevron-right') }}</a>
+            </div>
+            {{ include('subvention/_tableau.html.twig', {liste: subventions|slice(0, 5)}) }}
+        </section>
+    {% endif %}
+
+    {% if projets %}
+        <section>
+            <h2>Ils ont besoin de vous</h2>
+            <div class="grille-projets">
+                {% for projet in projets %}
+                    {{ include('projet/_carte.html.twig') }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}{{ equipe.nom }}{% endblock %}
+
+{% block body %}
+<div class="conteneur page">
+    <header class="page-tete">
+        <div>
+            <h1>{{ equipe.nom }}</h1>
+            <p class="chapo">
+                Équipe de type « {{ equipe.typeEquipe.libelle }} », créée le {{ equipe.dateCreation|date_fr }}.
+                {% if equipe.description %}<br>{{ equipe.description }}{% endif %}
+            </p>
+        </div>
+    </header>
+
+    <div class="deux-colonnes">
+        <section class="carte">
+            <h2>Membres ({{ membres|length }})</h2>
+            <ul class="liste-membres">
+                {% for membre in membres %}
+                    <li>
+                        <span class="avatar">{{ membre.initiales }}</span>
+                        <div>
+                            <strong>{{ membre.nomComplet }}</strong>
+                            {% if equipe.typeEquipe.code != 'DONNEUR' %}<span class="discret">{{ membre.email }}</span>{% endif %}
+                        </div>
+                        {% if membre != app.user %}
+                            <a class="bouton-icone" href="{{ path('app_message_new', {a: membre.id}) }}" aria-label="Écrire à {{ membre.nomComplet }}">{{ icone('message-square') }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if equipe.typeEquipe.code == 'DEV' %}
+                <p class="discret">Un collègue peut rejoindre l’équipe en la choisissant à l’inscription.</p>
+            {% endif %}
+        </section>
+
+        {% if form %}
+            {{ form_start(form, {attr: {class: 'carte formulaire', novalidate: 'novalidate'}}) }}
+                <h2>Présentation de l’équipe</h2>
+                {{ form_row(form.nom) }}
+                {{ form_row(form.description) }}
+                <button class="btn btn-primaire" type="submit">Enregistrer</button>
+            {{ form_end(form) }}
+        {% endif %}
+    </div>
+
+    {% if projets %}
+        <h2>Projets de l’équipe</h2>
+        <div class="grille-projets">
+            {% for projet in projets %}
+                {{ include('projet/_carte.html.twig') }}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

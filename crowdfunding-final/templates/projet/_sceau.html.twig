@@ -1,0 +1,16 @@
+{# Tampon du jury : élément de signature des projets approuvés. #}
+<div class="sceau" role="img" aria-label="Approuvé par le jury le {{ projet.approuvedAt|date_fr }}">
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+        <defs>
+            <path id="sceau-cercle-{{ projet.id }}" d="M 80 80 m -57 0 a 57 57 0 1 1 114 0 a 57 57 0 1 1 -114 0"/>
+        </defs>
+        <circle class="sceau-fond" cx="80" cy="80" r="76"/>
+        <circle class="sceau-anneau" cx="80" cy="80" r="74"/>
+        <circle class="sceau-anneau-fin" cx="80" cy="80" r="45"/>
+        <text class="sceau-texte">
+            <textPath href="#sceau-cercle-{{ projet.id }}" textLength="354" lengthAdjust="spacing">APPROUVÉ PAR LE JURY ★ APPROUVÉ PAR LE JURY ★</textPath>
+        </text>
+        <path class="sceau-coche" d="M 62 74 l 12 12 l 24 -25"/>
+        <text class="sceau-date" x="80" y="108" text-anchor="middle">{{ projet.approuvedAt|date('d/m/Y') }}</text>
+    </svg>
+</div>

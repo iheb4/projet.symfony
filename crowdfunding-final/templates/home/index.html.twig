@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Accueil{% endblock %}
+
+{% block body %}
+<section class="hero">
+    <div class="conteneur hero-grille">
+        <div class="hero-texte">
+            <h1>Financez les projets d’ici, en don ou en crédit.</h1>
+            <p class="chapo">Des équipes présentent leurs idées, un jury les vérifie, et vous choisissez comment les aider.</p>
+            <div class="actions">
+                <a class="btn btn-primaire btn-grand" href="{{ path('app_projets') }}">Voir les projets</a>
+                {% if is_granted('ROLE_DEV') %}
+                    <a class="btn btn-secondaire btn-grand" href="{{ path('app_projet_new') }}">Proposer un projet</a>
+                {% elseif not app.user %}
+                    <a class="btn btn-secondaire btn-grand" href="{{ path('app_register', {profil: 'developpeur'}) }}">Proposer un projet</a>
+                {% endif %}
+            </div>
+            {% if stats.projets > 0 %}
+                <p class="hero-chiffres">
+                    Déjà <strong>{{ stats.collecte|tnd }}</strong> réunis par <strong>{{ stats.donneurs }}</strong> donneur{{ stats.donneurs > 1 ? 's' }}
+                    pour <strong>{{ stats.projets }}</strong> projet{{ stats.projets > 1 ? 's' }} validé{{ stats.projets > 1 ? 's' }} par le jury.
+                </p>
+            {% endif %}
+        </div>
+        <div class="hero-image">
+            <img src="{{ asset('img/illustrations/hero.svg') }}" width="640" height="540"
+                 alt="Une maison blanche aux volets bleus avec des panneaux solaires, des palmiers et des personnes qui financent un projet">
+        </div>
+    </div>
+</section>
+
+<section class="section conteneur">
+    <div class="section-tete">
+        <h2>Collectes en cours</h2>
+        <a class="lien-suite" href="{{ path('app_projets') }}">Tous les projets {{ icone('chevron-right') }}</a>
+    </div>
+    {% if projets %}
+        <div class="grille-projets">
+            {% for projet in projets %}
+                {{ include('projet/_carte.html.twig') }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>Aucune collecte n’est ouverte pour le moment. Revenez bientôt.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="section bande" id="comment">
+    <div class="conteneur">
+        <h2>Comment ça marche</h2>
+        <ol class="etapes">
+            <li>
+                <img src="{{ asset('img/illustrations/etape-proposer.svg') }}" alt="" width="200" height="150">
+                <h3>Une équipe propose</h3>
+                <p>Elle décrit son projet, le montant recherché et la durée de la collecte.</p>
+            </li>
+            <li>
+                <img src="{{ asset('img/illustrations/etape-jury.svg') }}" alt="" width="200" height="150">
+                <h3>Le jury vérifie</h3>
+                <p>Il approuve le projet, ou explique ce qu’il faut corriger avant de le renvoyer.</p>
+            </li>
+            <li>
+                <img src="{{ asset('img/illustrations/etape-subventionner.svg') }}" alt="" width="200" height="150">
+                <h3>Vous subventionnez</h3>
+                <p>Choisissez un don gratuit ou un crédit, puis payez en ligne (paiement simulé).</p>
+            </li>
+            <li>
+                <img src="{{ asset('img/illustrations/etape-rembourser.svg') }}" alt="" width="200" height="150">
+                <h3>Le crédit est remboursé</h3>
+                <p>L’équipe rembourse par règlements, que vous suivez depuis votre compte.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+{% endblock %}

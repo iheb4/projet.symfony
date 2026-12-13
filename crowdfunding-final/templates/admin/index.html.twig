@@ -1,0 +1,103 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Administration{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Vue d’ensemble</h1>
+        <p class="chapo">{{ nbUtilisateurs }} comptes répartis dans {{ nbEquipes }} équipes.</p>
+    </div>
+</header>
+
+<dl class="stats">
+    <div><dt>Collecté au total</dt><dd>{{ (don + credit)|tnd }}</dd></div>
+    <div><dt>Dont crédits</dt><dd>{{ credit|tnd }}</dd></div>
+    <div><dt>Crédits remboursés</dt><dd>{{ rembourse|tnd }}</dd></div>
+    <div><dt>Projets</dt><dd>{{ nbProjets }}</dd></div>
+</dl>
+
+{% if enAttente %}
+    <p class="note-panneau">{{ icone('clock') }} {{ enAttente|length }} projet{{ enAttente|length > 1 ? 's attendent' : ' attend' }} l’évaluation du jury.</p>
+{% endif %}
+
+<section class="carte graphique" aria-labelledby="titre-collecte">
+    <div class="graphique-tete">
+        <h2 id="titre-collecte">Collecte par projet approuvé</h2>
+        <ul class="legende">
+            <li><span class="puce puce-don"></span>Dons</li>
+            <li><span class="puce puce-credit"></span>Crédits</li>
+            <li><span class="puce puce-piste"></span>Objectif</li>
+        </ul>
+    </div>
+
+    {% if financement %}
+        {% set maximum = 1 %}
+        {% for ligne in financement %}{% set maximum = max(maximum, ligne.objectif) %}{% endfor %}
+        <div class="barres">
+            {% for ligne in financement %}
+                {% set total = ligne.don + ligne.credit %}
+                <div class="barres-ligne">
+                    <a class="barres-nom" href="{{ path('app_projet_show', {id: ligne.projet.id}) }}">{{ ligne.projet.titre }}</a>
+                    <div class="barres-zone">
+                        <div class="barres-piste" style="width: {{ (ligne.objectif / maximum * 100)|number_format(2, '.', '') }}%"
+                             tabindex="0" data-bulle="Objectif : {{ ligne.objectif|tnd }}">
+                            {% if ligne.don > 0 %}
+                                <span class="segment segment-don" style="width: {{ (ligne.don / ligne.objectif * 100)|number_format(2, '.', '') }}%"
+                                      tabindex="0" data-bulle="Dons : {{ ligne.don|tnd }}"></span>
+                            {% endif %}
+                            {% if ligne.credit > 0 %}
+                                <span class="segment segment-credit" style="width: {{ (ligne.credit / ligne.objectif * 100)|number_format(2, '.', '') }}%"
+                                      tabindex="0" data-bulle="Crédits : {{ ligne.credit|tnd }}"></span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="barres-valeur">{{ total|tnd }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <details class="vue-tableau">
+            <summary>Voir sous forme de tableau</summary>
+            <div class="tableau-cadre">
+                <table class="tableau">
+                    <thead><tr><th>Projet</th><th class="num">Objectif</th><th class="num">Dons</th><th class="num">Crédits</th><th class="num">Atteint</th></tr></thead>
+                    <tbody>
+                        {% for ligne in financement %}
+                            <tr>
+                                <td data-label="Projet">{{ ligne.projet.titre }}</td>
+                                <td data-label="Objectif" class="num">{{ ligne.objectif|tnd }}</td>
+                                <td data-label="Dons" class="num">{{ ligne.don|tnd }}</td>
+                                <td data-label="Crédits" class="num">{{ ligne.credit|tnd }}</td>
+                                <td data-label="Atteint" class="num">{{ ligne.projet.pourcentage }} %</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    {% else %}
+        <p class="discret">Aucun projet approuvé pour le moment.</p>
+    {% endif %}
+</section>
+
+<section class="carte graphique" aria-labelledby="titre-statuts">
+    <h2 id="titre-statuts">Projets par statut</h2>
+    {% set maxStatut = 1 %}
+    {% for s in parStatut %}{% set maxStatut = max(maxStatut, s.nombre) %}{% endfor %}
+    <div class="barres barres-simples">
+        {% for s in parStatut %}
+            <div class="barres-ligne">
+                <span class="barres-nom">{{ s.statut.label }}</span>
+                <div class="barres-zone">
+                    {% if s.nombre > 0 %}
+                        <span class="barre" style="width: {{ (s.nombre / maxStatut * 100)|number_format(2, '.', '') }}%"
+                              tabindex="0" data-bulle="{{ s.statut.label }} : {{ s.nombre }} projet{{ s.nombre > 1 ? 's' }}"></span>
+                    {% endif %}
+                </div>
+                <span class="barres-valeur">{{ s.nombre }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

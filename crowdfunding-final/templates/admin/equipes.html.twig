@@ -1,0 +1,45 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Équipes{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Équipes</h1>
+        <p class="chapo">Équipes de développement, jury, donneurs et administration.</p>
+    </div>
+</header>
+
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Équipe</th><th>Type</th><th class="num">Membres</th><th class="num">Projets</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+            {% for e in equipes %}
+                <tr>
+                    <td data-label="Équipe">{{ e.nom }}</td>
+                    <td data-label="Type"><span class="pastille pastille-neutral">{{ e.typeEquipe.libelle }}</span></td>
+                    <td data-label="Membres" class="num">{{ e.membres|length }}</td>
+                    <td data-label="Projets" class="num">{{ e.projets|length }}</td>
+                    <td class="actions-cellule">
+                        <a class="bouton-icone" href="{{ path('app_admin_equipe_modifier', {id: e.id}) }}" aria-label="Modifier {{ e.nom }}">{{ icone('pencil') }}</a>
+                        {% if e.membres is empty and e.projets is empty %}
+                            <form method="post" action="{{ path('app_admin_equipe_supprimer', {id: e.id}) }}" data-confirmer="Supprimer l’équipe {{ e.nom }} ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="bouton-icone bouton-danger" aria-label="Supprimer {{ e.nom }}">{{ icone('trash-2') }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{{ form_start(form, {attr: {class: 'carte formulaire formulaire-court', novalidate: 'novalidate'}}) }}
+    <h2>{{ icone('user-plus') }} Nouvelle équipe</h2>
+    {{ form_row(form.nom) }}
+    {{ form_row(form.typeEquipe) }}
+    {{ form_row(form.description) }}
+    <button class="btn btn-primaire" type="submit">Créer l’équipe</button>
+{{ form_end(form) }}
+{% endblock %}

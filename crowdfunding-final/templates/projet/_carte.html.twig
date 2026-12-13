@@ -1,0 +1,26 @@
+<article class="carte-projet">
+    <a class="carte-image" href="{{ path('app_projet_show', {id: projet.id}) }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ couverture(projet) }}" alt="" loading="lazy" width="640" height="400">
+        {% if projet.approuved %}<span class="mini-sceau">{{ icone('badge-check') }} Approuvé</span>{% endif %}
+    </a>
+    <div class="carte-corps">
+        <p class="carte-equipe">{{ projet.equipe.nom }}</p>
+        <h3><a href="{{ path('app_projet_show', {id: projet.id}) }}">{{ projet.titre }}</a></h3>
+        <p class="carte-texte">{{ projet.description }}</p>
+        {{ include('projet/_jauge.html.twig') }}
+        <div class="carte-chiffres">
+            <span><strong>{{ projet.montantCollecte|tnd }}</strong> sur {{ projet.montant|tnd }}</span>
+            <span>
+                {% if projet.status.value == 'finance' %}
+                    Objectif atteint
+                {% elseif projet.ouvertAuFinancement %}
+                    {{ projet.joursRestants }} jour{{ projet.joursRestants > 1 ? 's' }} restant{{ projet.joursRestants > 1 ? 's' }}
+                {% elseif projet.status.value == 'approuve' %}
+                    Collecte terminée
+                {% else %}
+                    {{ projet.status.label }}
+                {% endif %}
+            </span>
+        </div>
+    </div>
+</article>

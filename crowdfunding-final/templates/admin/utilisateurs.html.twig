@@ -1,0 +1,59 @@
+{% extends 'admin/_layout.html.twig' %}
+
+{% block titre %}Utilisateurs{% endblock %}
+
+{% block admin %}
+<header class="page-tete">
+    <div>
+        <h1>Utilisateurs</h1>
+        <p class="chapo">Le rôle d’un compte vient du type de son équipe : changez d’équipe pour changer de rôle.</p>
+    </div>
+    <form method="post" action="{{ path('app_admin_sessions_fermer') }}" data-confirmer="Déconnecter tous les utilisateurs, vous compris ?">
+        <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+        <button class="btn btn-secondaire">{{ icone('log-out') }} Déconnecter tout le monde</button>
+    </form>
+</header>
+
+<div class="tableau-cadre">
+    <table class="tableau">
+        <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Équipe</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+            {% for u in utilisateurs %}
+                <tr>
+                    <td data-label="Nom"><span class="avatar avatar-petit">{{ u.initiales }}</span> {{ u.nomComplet }}</td>
+                    <td data-label="E-mail">{{ u.email }}</td>
+                    <td data-label="Rôle"><span class="pastille pastille-neutral">{{ u.equipe.typeEquipe.libelle }}</span></td>
+                    <td data-label="Équipe">
+                        {% if u == app.user %}
+                            {{ u.equipe.nom }}
+                        {% else %}
+                            <form class="en-ligne" method="post" action="{{ path('app_admin_utilisateur_equipe', {id: u.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <label class="sr-only" for="equipe-{{ u.id }}">Équipe de {{ u.nomComplet }}</label>
+                                <select id="equipe-{{ u.id }}" name="equipe">
+                                    {% for e in equipes %}
+                                        <option value="{{ e.id }}" {{ e == u.equipe ? 'selected' }}>{{ e.nom }} ({{ e.typeEquipe.libelle }})</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-secondaire btn-petit">Déplacer</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cellule">
+                        {% if u != app.user %}
+                            <form method="post" action="{{ path('app_admin_utilisateur_sessions', {id: u.id}) }}" data-confirmer="Déconnecter {{ u.nomComplet }} de tous ses appareils ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="bouton-icone" title="Fermer les sessions" aria-label="Fermer les sessions de {{ u.nomComplet }}">{{ icone('log-out') }}</button>
+                            </form>
+                            <form method="post" action="{{ path('app_admin_utilisateur_supprimer', {id: u.id}) }}" data-confirmer="Supprimer le compte de {{ u.nomComplet }} ?">
+                                <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+                                <button class="bouton-icone bouton-danger" aria-label="Supprimer {{ u.nomComplet }}">{{ icone('trash-2') }}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

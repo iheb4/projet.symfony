@@ -1,0 +1,25 @@
+@startuml seq-2-projet
+!include _style.iuml
+title Séquence 2 — Créer un projet et le soumettre au jury
+
+actor "Développeur" as D
+participant "ProjetController" as C
+participant "ProjetType" as F
+participant "ProjetWorkflow" as W
+database "Base de données" as BD
+
+D -> C : GET /projets/nouveau
+C --> D : formulaire (titre, description, montant, durée, photo)
+D -> C : POST (bouton « Envoyer au jury » ou « Brouillon »)
+C -> F : handleRequest() / isValid()
+alt formulaire invalide
+  C --> D : 422 + erreurs
+else
+  C -> BD : persist(projet) ; flush()\n(créateur = user, équipe = son équipe)
+  opt action = « soumettre »
+    C -> W : soumettre(projet)
+    W -> BD : status = en_attente
+  end
+  C --> D : redirection /projets/{id}
+end
+@enduml

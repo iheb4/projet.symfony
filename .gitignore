@@ -1,0 +1,7 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor/
+**/var/
+comptes-demo.txt
+cote securite.txt

@@ -1,0 +1,29 @@
+@startuml seq-3-evaluation
+!include _style.iuml
+title Séquence 3 — Évaluation par le jury (approuver / refuser)
+
+actor "Membre du jury" as J
+participant "JuryController" as C
+participant "ProjetVoter" as V
+participant "ProjetWorkflow" as W
+participant "Projet" as P
+database "Base de données" as BD
+
+J -> C : GET /jury
+C -> BD : findByStatut(en_attente)
+C --> J : liste des projets à évaluer
+J -> C : POST /jury/{id} (note, commentaire, décision)
+C -> V : isGranted(PROJET_EVALUER, projet)
+V --> C : oui (rôle jury, projet en attente)
+alt décision = approuver
+  C -> W : approuver(projet, membre, note, commentaire)
+  W -> P : approuver(équipeJury)
+  note right of P : approuved = true\napprouvedAt = maintenant\nstatus = approuve
+else décision = refuser
+  C -> W : refuser(projet, membre, note, motif)
+  W -> P : refuser(équipeJury)
+  note right of P : status = rejete\n(l'équipe peut corriger et renvoyer)
+end
+W -> BD : persist(Review du jury) ; flush()
+C --> J : redirection /jury + confirmation
+@enduml

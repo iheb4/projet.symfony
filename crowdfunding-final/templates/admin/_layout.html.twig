@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="conteneur page admin">
+    <nav class="admin-menu" aria-label="Administration">
+        {% for item in [
+            {route: 'app_admin', prefixe: 'app_admin', icone: 'layout-dashboard', libelle: 'Vue d’ensemble'},
+            {route: 'app_admin_utilisateurs', prefixe: 'app_admin_utilisateur', icone: 'users', libelle: 'Utilisateurs'},
+            {route: 'app_admin_equipes', prefixe: 'app_admin_equipe', icone: 'users-round', libelle: 'Équipes'},
+            {route: 'app_admin_projets', prefixe: 'app_admin_projet', icone: 'folder', libelle: 'Projets'},
+            {route: 'app_admin_finances', prefixe: 'app_admin_finances', icone: 'wallet', libelle: 'Finances'},
+            {route: 'app_admin_avis', prefixe: 'app_admin_avis', icone: 'message-square', libelle: 'Avis'}
+        ] %}
+            {% set actif = item.route == 'app_admin' ? route == 'app_admin' : route starts with item.prefixe %}
+            <a href="{{ path(item.route) }}" {% if actif %}aria-current="page"{% endif %}>{{ icone(item.icone) }} {{ item.libelle }}</a>
+        {% endfor %}
+    </nav>
+    <div class="admin-contenu">
+        {% block admin %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block titre %}Messages{% endblock %}
+
+{% block body %}
+<div class="conteneur page etroit-large">
+    <header class="page-tete">
+        <h1>Messages</h1>
+        <a class="btn btn-primaire" href="{{ path('app_message_new') }}">{{ icone('pencil') }} Écrire</a>
+    </header>
+
+    <nav class="onglets" aria-label="Boîtes">
+        <a href="{{ path('app_messages') }}" {% if boite == 'recus' %}aria-current="true"{% endif %}>{{ icone('inbox') }} Reçus</a>
+        <a href="{{ path('app_messages', {boite: 'envoyes'}) }}" {% if boite == 'envoyes' %}aria-current="true"{% endif %}>{{ icone('send') }} Envoyés</a>
+    </nav>
+
+    {% if messages %}
+        <ul class="liste-messages">
+            {% for m in messages %}
+                {% set autre = boite == 'envoyes' ? m.destinataire : m.expediteur %}
+                <li class="{{ boite == 'recus' and not m.lu ? 'non-lu' }}">
+                    <a href="{{ path('app_message_show', {id: m.id}) }}">
+                        <span class="avatar">{{ autre.initiales }}</span>
+                        <span class="message-qui">{{ boite == 'envoyes' ? 'À ' }}{{ autre.nomComplet }}</span>
+                        <span class="message-sujet">{{ m.sujet }}</span>
+                        <time datetime="{{ m.dateEnvoi|date('c') }}">{{ m.dateEnvoi|date('d/m/Y H:i') }}</time>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="vide">
+            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <p>{{ boite == 'recus' ? 'Vous n’avez aucun message.' : 'Vous n’avez encore rien envoyé.' }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
