@@ -11,6 +11,39 @@ if (boutonMenu) {
     });
 }
 
+// Messages flash : sortie animée, et fermeture automatique sauf pour les erreurs.
+function retirerFlash(flash) {
+    flash.classList.add('part');
+    setTimeout(() => flash.remove(), 260);
+}
+
+document.querySelectorAll('.flash-temps').forEach((barre) => {
+    const flash = barre.closest('.flash');
+    let reste = 6000;
+    let depart;
+    let minuterie;
+    const lancer = () => {
+        clearTimeout(minuterie);
+        depart = Date.now();
+        minuterie = setTimeout(() => retirerFlash(flash), reste);
+    };
+    const suspendre = () => {
+        if (!minuterie) return;
+        clearTimeout(minuterie);
+        minuterie = undefined;
+        reste -= Date.now() - depart;
+    };
+    // En pause tant que la souris ou le clavier est dessus.
+    const reprendre = () => {
+        if (!flash.matches(':hover, :focus-within')) lancer();
+    };
+    flash.addEventListener('mouseenter', suspendre);
+    flash.addEventListener('focusin', suspendre);
+    flash.addEventListener('mouseleave', reprendre);
+    flash.addEventListener('focusout', () => setTimeout(reprendre));
+    lancer();
+});
+
 document.addEventListener('click', (e) => {
     // Fermer le menu du compte en cliquant à côté
     document.querySelectorAll('details[data-fermer-dehors][open]').forEach((d) => {
@@ -19,7 +52,7 @@ document.addEventListener('click', (e) => {
 
     // Fermer un message flash
     const fermer = e.target.closest('[data-fermer]');
-    if (fermer) fermer.closest('.flash').remove();
+    if (fermer) retirerFlash(fermer.closest('.flash'));
 
     // Montants proposés
     const rapide = e.target.closest('[data-montant]');
@@ -188,3 +221,8 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersect
     };
     document.querySelectorAll('.stats dd, .panneau-montant, .hero-chiffres strong').forEach(compter);
 }
+
+// Page ressortie de la mémoire du navigateur (bouton « retour ») : on la redemande au serveur.
+window.addEventListener('pageshow', (e) => {
+    if (e.persisted) window.location.reload();
+});

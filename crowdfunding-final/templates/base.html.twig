@@ -77,13 +77,17 @@
 <main id="contenu">
     {% set flashes = app.flashes %}
     {% if flashes %}
-        <div class="conteneur flashes" role="status">
+        <div class="flashes" role="status">
             {% for type, messages in flashes %}
                 {% for message in messages %}
                     <div class="flash flash-{{ type }}">
-                        {{ icone(type == 'success' ? 'circle-check' : (type == 'error' ? 'circle-alert' : 'info')) }}
-                        <p>{{ message }}</p>
+                        <span class="flash-porte">{{ icone(type == 'success' ? 'circle-check' : (type == 'error' ? 'circle-alert' : 'info')) }}</span>
+                        <div class="flash-texte">
+                            <strong>{{ type == 'success' ? 'C’est fait' : (type == 'error' ? 'Action impossible' : 'À savoir') }}</strong>
+                            <p>{{ message }}</p>
+                        </div>
                         <button type="button" class="flash-fermer" aria-label="Fermer le message" data-fermer>{{ icone('x') }}</button>
+                        {% if type != 'error' %}<span class="flash-temps" aria-hidden="true"></span>{% endif %}
                     </div>
                 {% endfor %}
             {% endfor %}

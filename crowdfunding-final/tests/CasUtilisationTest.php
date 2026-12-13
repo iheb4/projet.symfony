@@ -425,6 +425,15 @@ class CasUtilisationTest extends WebTestCase
         self::assertSelectorTextContains('.flash-error', 'Trop de tentatives');
     }
 
+    public function testPagesConnecteesJamaisGardeesParLeNavigateur(): void
+    {
+        $this->connecter('admin');
+        foreach (['/profil', '/messages', '/projets', '/admin/utilisateurs'] as $url) {
+            $this->client->request('GET', $url);
+            self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'), $url);
+        }
+    }
+
     public function testEnTetesDeSecurite(): void
     {
         $this->client->request('GET', '/');
