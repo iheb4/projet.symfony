@@ -3,12 +3,13 @@
 {% block titre %}Connexion{% endblock %}
 
 {% block body %}
-<div class="conteneur acces">
+<div class="conteneur acces connexion">
     <div class="acces-image">
         <img src="{{ asset('img/illustrations/hero.svg') }}" alt="" width="640" height="540">
     </div>
 
     <div class="acces-formulaire">
+        <span class="acces-porte" aria-hidden="true">{{ icone('lock') }}</span>
         <h1>Se connecter</h1>
         <p class="chapo">Retrouvez vos projets, vos subventions et vos messages.</p>
 
@@ -25,17 +26,24 @@
         <form class="formulaire" method="post" action="{{ path('app_login') }}">
             <div class="champ">
                 <label for="username">Adresse e-mail</label>
-                <input type="email" id="username" name="_username" value="{{ dernier_email }}" autocomplete="email" required autofocus>
+                <div class="champ-icone">
+                    {{ icone('mail') }}
+                    <input type="email" id="username" name="_username" value="{{ dernier_email }}" autocomplete="email" placeholder="vous@exemple.tn" required autofocus>
+                </div>
             </div>
             <div class="champ">
                 <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="_password" autocomplete="current-password" required>
+                <div class="champ-icone">
+                    {{ icone('lock') }}
+                    <input type="password" id="password" name="_password" autocomplete="current-password" data-afficher required>
+                </div>
             </div>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
             <button class="btn btn-primaire btn-bloc btn-grand" type="submit">{{ icone('log-in') }} Se connecter</button>
         </form>
 
-        <p>Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        <p class="separateur"><span>Pas encore de compte ?</span></p>
+        <a class="btn btn-secondaire btn-bloc" href="{{ path('app_register') }}">{{ icone('user-plus') }} Créer un compte</a>
     </div>
 </div>
 {% endblock %}

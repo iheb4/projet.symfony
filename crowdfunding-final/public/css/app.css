@@ -1221,3 +1221,91 @@ select:hover, textarea:hover { border-color: #8fa8d4; }
     .tableau .en-ligne select { min-width: 176px; max-width: 200px; }
     .tableau td.actions-cellule { padding-left: 4px; padding-right: 8px; }
 }
+
+/* ------------------------------------------------------------ Inscription -- */
+
+.inscription { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); align-items: start; }
+.inscription .acces-image { position: sticky; top: 24px; }
+.inscription .acces-formulaire { padding: 36px; border-top: 6px solid var(--mer); }
+
+/* Les deux profils, présentés comme deux portes. */
+.portes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 4px; }
+.porte-choix {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 22px 14px 18px;
+    border: 2px solid var(--ligne);
+    border-radius: 50% 50% 16px 16px / 56px 56px 16px 16px;
+    background: var(--surface);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s, transform .2s, box-shadow .2s;
+}
+.porte-choix:hover { border-color: var(--mer-vif); transform: translateY(-3px); }
+.porte-choix input { position: absolute; opacity: 0; pointer-events: none; }
+.porte-choix-icone { display: grid; place-items: center; width: 56px; height: 62px; border-radius: 999px 999px 12px 12px; background: var(--mer-pale); color: var(--mer); transition: background-color .2s, color .2s; }
+.porte-choix-icone .icone { width: 28px; height: 28px; margin-top: 6px; }
+.porte-choix strong { line-height: 1.3; }
+.porte-choix small { color: var(--discret); font-size: .84rem; line-height: 1.35; }
+.porte-choix-coche { position: absolute; right: 10px; bottom: -11px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--palme); color: #fff; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .2s; }
+.porte-choix-coche .icone { width: 16px; height: 16px; }
+.porte-choix:has(input:checked) { border-color: var(--mer); background: var(--mer-pale); box-shadow: 0 14px 26px -18px rgba(15, 35, 71, .6); }
+.porte-choix:has(input:checked) .porte-choix-icone { background: var(--mer); color: #fff; }
+.porte-choix:has(input:checked) .porte-choix-coche { opacity: 1; transform: scale(1); }
+.porte-choix:has(input:focus-visible) { outline: 3px solid var(--mer-vif); outline-offset: 2px; }
+
+.inscription .etape-titre { display: flex; align-items: center; gap: 10px; margin: 26px 0 14px; padding-top: 20px; border-top: 1px dashed var(--ligne); font-size: 1.12rem; }
+.inscription .etape-titre .icone { width: 20px; height: 20px; color: var(--mer-vif); }
+.inscription input:not([type="radio"]), .inscription select { min-height: 48px; }
+
+/* Mot de passe : bouton Afficher et règles cochées au fil de la saisie. */
+.champ-mdp { position: relative; }
+.champ-mdp input { width: 100%; padding-right: 96px; }
+.champ-mdp button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 10px; border: 0; border-radius: 8px; background: var(--mer-pale); color: var(--mer); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.regles, .regles-note, .correspondance { display: none; }
+.js .inscription [data-mot-de-passe] .champ:first-of-type .help-text { display: none; }
+.js .regles { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 6px; padding: 0; list-style: none; }
+.regles li { display: flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: var(--piste); color: var(--discret); font-size: .82rem; font-weight: 600; transition: background-color .2s, color .2s; }
+.regles li::before { content: "○"; }
+.regles li.ok { background: var(--palme-pale); color: var(--palme-fonce); }
+.regles li.ok::before { content: "✓"; }
+.js .regles-note { display: block; margin: 0 0 18px; color: var(--discret); font-size: .84rem; }
+.js .correspondance { display: block; min-height: 1.4em; margin: -8px 0 12px; font-size: .86rem; font-weight: 600; color: var(--harissa); }
+.correspondance.ok { color: var(--palme); }
+.inscription .deja { text-align: center; }
+
+@media (max-width: 920px) {
+    .inscription { grid-template-columns: minmax(0, 1fr); }
+    .inscription .acces-formulaire { width: min(560px, 100%); margin-inline: auto; }
+}
+@media (max-width: 640px) {
+    .inscription .acces-formulaire { padding: 22px 18px; }
+    .portes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .porte-choix { border-radius: 16px; }
+}
+
+/* -------------------------------------------------------------- Connexion -- */
+
+.acces.connexion { padding-block: 28px 48px; }
+.connexion .acces-formulaire { padding: 24px 36px 28px; border-top: 6px solid var(--mer); }
+.connexion h1 { font-size: 2rem; }
+.connexion .chapo { margin-bottom: 16px; font-size: 1rem; }
+.connexion .flash { padding-block: 10px; }
+.connexion h1, .connexion .chapo { text-align: center; }
+.acces-porte { display: grid; place-items: center; width: 52px; height: 58px; margin: 0 auto 8px; border-radius: 999px 999px 14px 14px; background: var(--mer); color: #fff; }
+.acces-porte .icone { width: 25px; height: 25px; margin-top: 6px; }
+.connexion input:not([type="hidden"]) { width: 100%; min-height: 50px; padding-left: 44px; }
+.champ-icone { position: relative; }
+.champ-icone > .icone { position: absolute; z-index: 1; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--discret); pointer-events: none; transition: color .2s; }
+.champ-icone:focus-within > .icone { color: var(--mer); }
+.connexion .champ-mdp input { padding-right: 96px; }
+.separateur { display: flex; align-items: center; gap: 12px; margin: 24px 0 14px; color: var(--discret); font-size: .9rem; }
+.separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--ligne); }
+.connexion .acces-formulaire > .separateur { margin-top: 24px; }
+
+@media (max-width: 640px) {
+    .connexion .acces-formulaire { padding: 24px 18px; }
+}

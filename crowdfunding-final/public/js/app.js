@@ -226,3 +226,45 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersect
 window.addEventListener('pageshow', (e) => {
     if (e.persisted) window.location.reload();
 });
+
+// Bouton « Afficher / Masquer » des champs de mot de passe.
+document.querySelectorAll('input[data-afficher], [data-mot-de-passe] input[type="password"]').forEach((champ) => {
+    const cadre = document.createElement('div');
+    cadre.className = 'champ-mdp';
+    champ.before(cadre);
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.textContent = 'Afficher';
+    bouton.addEventListener('click', () => {
+        const cache = champ.type === 'password';
+        champ.type = cache ? 'text' : 'password';
+        bouton.textContent = cache ? 'Masquer' : 'Afficher';
+    });
+    cadre.append(champ, bouton);
+});
+
+// Inscription : règles du mot de passe cochées en direct.
+const zoneMotDePasse = document.querySelector('[data-mot-de-passe]');
+if (zoneMotDePasse) {
+    const [saisie, confirmation] = zoneMotDePasse.querySelectorAll('input[type="password"]');
+
+    // Mêmes règles que sur le serveur (PolitiqueMotDePasse).
+    const regles = {
+        longueur: (v) => [...v].length >= 12,
+        majuscule: (v) => /\p{Lu}/u.test(v),
+        minuscule: (v) => /\p{Ll}/u.test(v),
+        chiffre: (v) => /\d/.test(v),
+        symbole: (v) => /[^\p{L}\d]/u.test(v),
+    };
+    const message = zoneMotDePasse.querySelector('[data-correspondance]');
+    const verifier = () => {
+        zoneMotDePasse.querySelectorAll('[data-regle]').forEach((li) => {
+            li.classList.toggle('ok', regles[li.dataset.regle](saisie.value));
+        });
+        const pareil = saisie.value === confirmation.value;
+        message.textContent = confirmation.value === '' ? '' : (pareil ? 'Les deux mots de passe sont identiques.' : 'Les deux mots de passe sont différents.');
+        message.classList.toggle('ok', pareil);
+    };
+    zoneMotDePasse.addEventListener('input', verifier);
+    verifier();
+}

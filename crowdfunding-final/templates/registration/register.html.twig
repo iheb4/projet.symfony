@@ -3,7 +3,7 @@
 {% block titre %}Créer un compte{% endblock %}
 
 {% block body %}
-<div class="conteneur acces">
+<div class="conteneur acces inscription">
     <div class="acces-image">
         <img src="{{ asset('img/illustrations/etape-proposer.svg') }}" alt="" width="200" height="150">
     </div>
@@ -16,26 +16,51 @@
             {{ form_errors(form) }}
             <fieldset>
                 <legend>Je veux</legend>
-                {{ form_widget(form.profil) }}
+                <div class="portes">
+                    {% set profils = {
+                        donneur: {icone: 'hand-coins', detail: 'Par un don ou un crédit'},
+                        developpeur: {icone: 'rocket', detail: 'Seul ou à plusieurs, avec votre équipe'},
+                    } %}
+                    {% for choix in form.profil %}
+                        <label class="porte-choix">
+                            {{ form_widget(choix) }}
+                            <span class="porte-choix-icone">{{ icone(profils[choix.vars.value].icone) }}</span>
+                            <strong>{{ choix.vars.label }}</strong>
+                            <small>{{ profils[choix.vars.value].detail }}</small>
+                            <span class="porte-choix-coche" aria-hidden="true">{{ icone('check') }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
             </fieldset>
             <div class="bloc-equipe" data-equipe>
                 {{ form_row(form.equipeExistante) }}
                 {{ form_row(form.nouvelleEquipe) }}
             </div>
+            <h2 class="etape-titre">{{ icone('user') }} Vos informations</h2>
             <div class="champs-cote">
                 {{ form_row(form.prenom) }}
                 {{ form_row(form.nom) }}
             </div>
             {{ form_row(form.email) }}
-            <div class="champs-cote">
+            <h2 class="etape-titre">{{ icone('lock') }} Votre mot de passe</h2>
+            <div data-mot-de-passe>
                 {{ form_row(form.motDePasse.first) }}
+                <ul class="regles" data-regles aria-label="Règles du mot de passe">
+                    <li data-regle="longueur">12 caractères</li>
+                    <li data-regle="majuscule">Une majuscule</li>
+                    <li data-regle="minuscule">Une minuscule</li>
+                    <li data-regle="chiffre">Un chiffre</li>
+                    <li data-regle="symbole">Un symbole</li>
+                </ul>
+                <p class="regles-note">Évitez les mots courants et votre nom.</p>
                 {{ form_row(form.motDePasse.second) }}
+                <p class="correspondance" data-correspondance aria-live="polite"></p>
             </div>
             {{ form_errors(form.motDePasse) }}
-            <button class="btn btn-primaire btn-bloc btn-grand" type="submit">Créer mon compte</button>
+            <button class="btn btn-primaire btn-bloc btn-grand" type="submit">{{ icone('user-plus') }} Créer mon compte</button>
         {{ form_end(form) }}
 
-        <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+        <p class="deja">Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
     </div>
 </div>
 {% endblock %}
