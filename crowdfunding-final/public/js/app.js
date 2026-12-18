@@ -1,6 +1,34 @@
 // Petites interactions de l'interface (aucune dépendance).
 document.documentElement.classList.add('js');
 
+// Photos : si une photo en ligne ne charge pas (pas d'internet), on affiche
+// l'illustration locale prévue (data-secours), ou on retire l'image du fond.
+const secourir = (img) => {
+    if (img.dataset.secouru) return;
+    img.dataset.secouru = '1';
+    img.removeAttribute('srcset');
+    if (img.dataset.secours) {
+        img.classList.add('photo-secours');
+        img.src = img.dataset.secours;
+    } else {
+        img.hidden = true;
+    }
+};
+document.querySelectorAll('img[data-secours]').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) secourir(img);
+});
+document.addEventListener('error', (e) => {
+    if (e.target instanceof HTMLImageElement && e.target.hasAttribute('data-secours')) secourir(e.target);
+}, true);
+
+// En-tête : ombre légère dès que la page défile.
+const entete = document.querySelector('[data-entete]');
+if (entete) {
+    const ombrer = () => entete.classList.toggle('defile', window.scrollY > 8);
+    window.addEventListener('scroll', ombrer, { passive: true });
+    ombrer();
+}
+
 // Menu mobile
 const boutonMenu = document.querySelector('[data-menu]');
 if (boutonMenu) {
@@ -182,7 +210,8 @@ window.addEventListener('scroll', cacher, { passive: true });
 // Rien n'est masqué sans JavaScript ou si l'utilisateur demande moins d'animations.
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const blocs = document.querySelectorAll(
-        '.carte-projet, .etapes li, .ligne-projet, .credit, .tableau-cadre, .graphique, .decision, .avis, .section-tete, .bande h2'
+        '.carte-projet, .etapes li, .ligne-projet, .credit, .tableau-cadre, .graphique, .decision, .avis, .section-tete, .mode, .appel-contenu, '
+        + '.stats > div, .liste > *, .liste-messages li, .carte, .formulaire, .vide, .panneau'
     );
     const apparition = new IntersectionObserver((entrees) => {
         entrees.filter((e) => e.isIntersecting).forEach((e, i) => {
@@ -219,12 +248,20 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'Intersect
         };
         requestAnimationFrame(image);
     };
-    document.querySelectorAll('.stats dd, .panneau-montant, .hero-chiffres strong').forEach(compter);
+    document.querySelectorAll('.stats dd, .panneau-montant, .hero-chiffres dd').forEach(compter);
 }
 
-// Page ressortie de la mémoire du navigateur (bouton « retour ») : on la redemande au serveur.
+// Bouton « retour » : la page revient tout de suite de la mémoire du navigateur.
+// On ne la redemande au serveur que si la connexion a changé depuis (déconnexion,
+// connexion, autre compte), pour ne jamais remontrer une page d'une autre session.
+const sessionPage = document.documentElement.dataset.session || '';
+const lireSession = () => { try { return localStorage.getItem('cf-session'); } catch { return null; } };
 window.addEventListener('pageshow', (e) => {
-    if (e.persisted) window.location.reload();
+    if (e.persisted && lireSession() !== null && lireSession() !== sessionPage) {
+        window.location.reload();
+        return;
+    }
+    try { localStorage.setItem('cf-session', sessionPage); } catch { /* stockage indisponible */ }
 });
 
 // Bouton « Afficher / Masquer » des champs de mot de passe.
@@ -268,3 +305,6 @@ if (zoneMotDePasse) {
     zoneMotDePasse.addEventListener('input', verifier);
     verifier();
 }
+
+// Onglets (Reçus / Envoyés…) : même pilule glissante que les menus.
+if (window.cfPilule) document.querySelectorAll('.onglets').forEach((onglets) => window.cfPilule(onglets, 'onglets'));

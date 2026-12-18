@@ -182,14 +182,22 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('app_admin_equipes');
         }
 
+        $liste = $equipes->findBy([], ['nom' => 'ASC']);
+        $admin = $this->getUser();
+        $raisons = [];
+        foreach ($liste as $e) {
+            $raisons[$e->getId()] = $admin instanceof User ? $this->raisonNonSupprimable($e, $admin) : null;
+        }
+
         return $this->render('admin/equipes.html.twig', [
-            'equipes' => $equipes->findBy([], ['nom' => 'ASC']),
+            'equipes' => $liste,
+            'raisons' => $raisons,
             'form' => $form,
         ]);
     }
 
     #[Route('/equipes/{id}/modifier', name: 'app_admin_equipe_modifier', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
-    public function modifierEquipe(Equipe $equipe, Request $request): Response
+    public function modifierEquipe(Equipe $equipe, Request $request, #[CurrentUser] User $admin, EquipeRepository $equipes): Response
     {
         $form = $this->createForm(EquipeType::class, $equipe);
         $form->handleRequest($request);
@@ -200,23 +208,76 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('app_admin_equipes');
         }
 
-        return $this->render('admin/equipe_modifier.html.twig', ['equipe' => $equipe, 'form' => $form]);
+        return $this->render('admin/equipe_modifier.html.twig', [
+            'equipe' => $equipe,
+            'form' => $form,
+            'raison' => $this->raisonNonSupprimable($equipe, $admin),
+            'destinations' => $this->destinations($equipe, $equipes),
+        ]);
     }
 
     #[Route('/equipes/{id}/supprimer', name: 'app_admin_equipe_supprimer', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsCsrfTokenValid('action')]
-    public function supprimerEquipe(Equipe $equipe): Response
+    public function supprimerEquipe(Equipe $equipe, Request $request, #[CurrentUser] User $admin, EquipeRepository $equipes): Response
     {
-        if (!$equipe->getMembres()->isEmpty() || !$equipe->getProjets()->isEmpty()
-            || !$equipe->getProjetsApprouves()->isEmpty() || !$equipe->getReglements()->isEmpty()) {
-            $this->addFlash('error', 'Seule une équipe sans membre ni projet peut être supprimée.');
-        } else {
-            $this->em->remove($equipe);
-            $this->em->flush();
-            $this->addFlash('success', 'Équipe supprimée.');
+        $raison = $this->raisonNonSupprimable($equipe, $admin);
+        if (null !== $raison) {
+            $this->addFlash('error', $raison);
+
+            return $this->redirectToRoute('app_admin_equipe_modifier', ['id' => $equipe->getId()]);
         }
 
+        $membres = $equipe->getMembres()->toArray();
+        $destination = null;
+        if ([] !== $membres) {
+            $destination = $equipes->find($request->request->getInt('destination'));
+            if (null === $destination || !in_array($destination, $this->destinations($equipe, $equipes), true)) {
+                $this->addFlash('error', 'Choisissez l’équipe qui accueillera ses membres.');
+
+                return $this->redirectToRoute('app_admin_equipe_modifier', ['id' => $equipe->getId()]);
+            }
+            foreach ($membres as $membre) {
+                $membre->setEquipe($destination);
+            }
+        }
+
+        $nom = $equipe->getNom();
+        $this->em->remove($equipe);
+        $this->em->flush();
+        $this->addFlash('success', null === $destination
+            ? sprintf('Équipe « %s » supprimée.', $nom)
+            : sprintf('Équipe « %s » supprimée. %d membre(s) déplacé(s) vers « %s ».', $nom, count($membres), $destination->getNom()));
+
         return $this->redirectToRoute('app_admin_equipes');
+    }
+
+    /** Pourquoi une équipe ne peut pas être supprimée (null : elle peut l'être). */
+    private function raisonNonSupprimable(Equipe $equipe, User $admin): ?string
+    {
+        if (EquipeRepository::COMMUNAUTE === $equipe->getNom()) {
+            return 'Cette équipe accueille les nouveaux donneurs : elle ne peut pas être supprimée.';
+        }
+        if ($equipe->getMembres()->contains($admin)) {
+            return 'Vous faites partie de cette équipe : elle ne peut pas être supprimée.';
+        }
+        if (!$equipe->getProjets()->isEmpty() || !$equipe->getProjetsApprouves()->isEmpty() || !$equipe->getReglements()->isEmpty()) {
+            return 'Cette équipe a des projets ou des règlements : elle ne peut pas être supprimée.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Équipes du même type qui peuvent accueillir les membres (leur rôle ne change pas).
+     *
+     * @return list<Equipe>
+     */
+    private function destinations(Equipe $equipe, EquipeRepository $equipes): array
+    {
+        return array_values(array_filter(
+            $equipes->requeteParType((string) $equipe->getTypeEquipe()?->getCode())->getQuery()->getResult(),
+            static fn (Equipe $e) => $e !== $equipe,
+        ));
     }
 
     /* ------------------------------- Projets ------------------------------ */

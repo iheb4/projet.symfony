@@ -30,7 +30,7 @@
         </ul>
     {% else %}
         <div class="vide">
-            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <span class="vide-icone">{{ icone('inbox') }}</span>
             <p>{{ boite == 'recus' ? 'Vous n’avez aucun message.' : 'Vous n’avez encore rien envoyé.' }}</p>
         </div>
     {% endif %}

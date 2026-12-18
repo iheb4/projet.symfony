@@ -18,6 +18,17 @@ Au premier lancement, `demarrer.bat` crée la base MySQL `crowdfunding` et y imp
     php bin/console app:seed
     php -S localhost:8000 -t public
 
+## Photos
+
+Le site utilise de vraies photos (licence [Unsplash](https://unsplash.com/license) : usage libre, sans attribution obligatoire).
+La liste est dans `src/Service/Photos.php` ; les crédits sont dans `public/img/photos/LISEZMOI.txt`.
+
+- Avec internet, les photos sont chargées depuis `images.unsplash.com`.
+- `php bin/console app:photos` les copie dans `public/img/photos/` pour une démonstration **sans internet**
+  (`demarrer.bat` le fait au premier lancement). La copie locale est alors utilisée en priorité.
+- Sans internet et sans copie locale, les anciennes illustrations s'affichent automatiquement à la place.
+- Une photo envoyée par une équipe (formulaire du projet) reste prioritaire sur la photo par défaut.
+
 ## Comptes de démonstration
 
 Chaque compte a son propre mot de passe aléatoire, écrit dans `comptes-demo.txt`

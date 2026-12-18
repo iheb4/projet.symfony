@@ -4,27 +4,35 @@
 
 {% block body %}
 {% set statut = projet.status.value %}
-<div class="conteneur page">
-    <a class="retour" href="{{ path('app_projets') }}">{{ icone('arrow-left') }} Tous les projets</a>
+<div class="conteneur page page-projet">
+    <nav class="fil" aria-label="Fil d’Ariane">
+        <a class="retour" href="{{ path('app_projets') }}">{{ icone('arrow-left') }} Tous les projets</a>
+    </nav>
 
     <header class="projet-tete">
-        <span class="pastille pastille-{{ projet.status.couleur }}">{{ projet.status.label }}</span>
+        <div class="projet-etiquettes">
+            <span class="pastille pastille-{{ projet.status.couleur }}">{{ projet.status.label }}</span>
+            {% if projet.approuved %}<span class="pastille pastille-jury">{{ icone('badge-check') }} Approuvé par le jury</span>{% endif %}
+        </div>
         <h1>{{ projet.titre }}</h1>
-        <p>
-            Porté par <strong>{{ projet.equipe.nom }}</strong>, proposé par {{ projet.createur.nomComplet }}
-            le {{ projet.dateCreation|date_fr }}.
+        <div class="projet-meta">
+            <p>
+                <span class="avatar avatar-petit" aria-hidden="true">{{ projet.createur.initiales }}</span>
+                Porté par <strong>{{ projet.equipe.nom }}</strong>, proposé par {{ projet.createur.nomComplet }}
+                le {{ projet.dateCreation|date_fr }}.
+            </p>
             {% if app.user and app.user != projet.createur %}
-                <a href="{{ path('app_message_new', {a: projet.createur.id, sujet: 'À propos de « ' ~ projet.titre ~ ' »'}) }}">Écrire à l’équipe</a>
+                <a class="btn btn-secondaire btn-petit" href="{{ path('app_message_new', {a: projet.createur.id, sujet: 'À propos de « ' ~ projet.titre ~ ' »'}) }}">{{ icone('message-square') }} Écrire à l’équipe</a>
             {% endif %}
-        </p>
+        </div>
     </header>
 
     <div class="projet-grille">
-        <div class="projet-principal">
-            <figure class="projet-couverture">
-                <img src="{{ couverture(projet) }}" alt="Illustration du projet {{ projet.titre }}">
-            </figure>
+        <figure class="projet-couverture">
+            {{ include('_photo.html.twig', {photo: couverture(projet, 1100, 620), largeur: 1100, hauteur: 620, chargement: 'eager'}) }}
+        </figure>
 
+        <div class="projet-principal">
             <section>
                 <h2>Le projet</h2>
                 <div class="texte">{{ projet.description|nl2br }}</div>

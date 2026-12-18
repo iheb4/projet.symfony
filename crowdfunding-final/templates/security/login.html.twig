@@ -5,7 +5,16 @@
 {% block body %}
 <div class="conteneur acces connexion">
     <div class="acces-image">
-        <img src="{{ asset('img/illustrations/hero.svg') }}" alt="" width="640" height="540">
+        {{ include('_photo.html.twig', {photo: photo('connexion', 720, 900), largeur: 720, hauteur: 900, alt: '', chargement: 'eager'}) }}
+        <div class="acces-legende">
+            <p class="surtitre surtitre-clair">Bon retour parmi nous</p>
+            <h2>Des projets d’ici, vérifiés par un jury.</h2>
+            <ul>
+                <li>{{ icone('check') }} Un don, ou un crédit que l’équipe vous rembourse</li>
+                <li>{{ icone('check') }} Chaque remboursement suivi depuis votre compte</li>
+                <li>{{ icone('check') }} Messagerie directe avec les équipes</li>
+            </ul>
+        </div>
     </div>
 
     <div class="acces-formulaire">

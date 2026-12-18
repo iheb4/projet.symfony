@@ -23,6 +23,11 @@ try {
     exit(1);
 }
 
+// Remise à l'état d'avant (une seule fois).
+if (is_file(__DIR__.'/remettre-comme-avant.php')) {
+    require __DIR__.'/remettre-comme-avant.php';
+}
+
 $requete = $pdo->prepare('SELECT table_name FROM information_schema.tables WHERE table_schema = ?');
 $requete->execute([$base]);
 $tables = array_map('strtolower', $requete->fetchAll(PDO::FETCH_COLUMN));

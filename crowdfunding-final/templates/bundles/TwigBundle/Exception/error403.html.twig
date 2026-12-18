@@ -1,10 +1,13 @@
 {% extends 'base.html.twig' %}
 {% block titre %}Accès refusé{% endblock %}
 {% block body %}
-<div class="conteneur page vide">
-    <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+<div class="conteneur page erreur">
+    <p class="erreur-code" aria-hidden="true">403</p>
+    <span class="vide-icone">{{ icone('lock') }}</span>
     <h1>Accès refusé</h1>
     <p>Votre rôle ne permet pas d’ouvrir cette page.</p>
-    <a class="btn btn-primaire" href="{{ path('app_home') }}">Retour à l’accueil</a>
+    <div class="actions">
+        <a class="btn btn-primaire" href="{{ path('app_home') }}">Retour à l’accueil</a>
+    </div>
 </div>
 {% endblock %}

@@ -3,77 +3,159 @@
 {% block titre %}Accueil{% endblock %}
 
 {% block body %}
+{% set lienProposer = is_granted('ROLE_DEV') ? path('app_projet_new') : (app.user ? null : path('app_register', {profil: 'developpeur'})) %}
+
 <section class="hero">
     <div class="conteneur hero-grille">
         <div class="hero-texte">
-            <h1>Financez les projets d’ici, en don ou en crédit.</h1>
-            <p class="chapo">Des équipes présentent leurs idées, un jury les vérifie, et vous choisissez comment les aider.</p>
+            <p class="surtitre"><span class="point" aria-hidden="true"></span> Financement participatif, projets vérifiés</p>
+            <h1>Financez les projets <span class="souligne">d’ici</span>, en don ou en crédit.</h1>
+            <p class="chapo">Des équipes présentent leurs idées, un jury les vérifie, et vous choisissez comment les aider : un don, ou un crédit que l’équipe vous rembourse.</p>
             <div class="actions">
-                <a class="btn btn-primaire btn-grand" href="{{ path('app_projets') }}">Voir les projets</a>
-                {% if is_granted('ROLE_DEV') %}
-                    <a class="btn btn-secondaire btn-grand" href="{{ path('app_projet_new') }}">Proposer un projet</a>
-                {% elseif not app.user %}
-                    <a class="btn btn-secondaire btn-grand" href="{{ path('app_register', {profil: 'developpeur'}) }}">Proposer un projet</a>
+                <a class="btn btn-primaire btn-grand" href="{{ path('app_projets') }}">Voir les projets {{ icone('arrow-right') }}</a>
+                {% if lienProposer %}
+                    <a class="btn btn-secondaire btn-grand" href="{{ lienProposer }}">Proposer un projet</a>
                 {% endif %}
             </div>
             {% if stats.projets > 0 %}
-                <p class="hero-chiffres">
-                    Déjà <strong>{{ stats.collecte|tnd }}</strong> réunis par <strong>{{ stats.donneurs }}</strong> donneur{{ stats.donneurs > 1 ? 's' }}
-                    pour <strong>{{ stats.projets }}</strong> projet{{ stats.projets > 1 ? 's' }} validé{{ stats.projets > 1 ? 's' }} par le jury.
-                </p>
+                <dl class="hero-chiffres">
+                    <div><dt>réunis pour les projets</dt><dd>{{ stats.collecte|tnd }}</dd></div>
+                    <div><dt>donneur{{ stats.donneurs > 1 ? 's' }}</dt><dd>{{ stats.donneurs }}</dd></div>
+                    <div><dt>projet{{ stats.projets > 1 ? 's' }} validé{{ stats.projets > 1 ? 's' }} par le jury</dt><dd>{{ stats.projets }}</dd></div>
+                </dl>
             {% endif %}
         </div>
-        <div class="hero-image">
-            <img src="{{ asset('img/illustrations/hero.svg') }}" width="640" height="540"
-                 alt="Une maison blanche aux volets bleus avec des panneaux solaires, des palmiers et des personnes qui financent un projet">
+
+        <div class="hero-visuel">
+            <figure class="hero-photo">
+                {{ include('_photo.html.twig', {photo: photo('hero', 620, 760), largeur: 620, hauteur: 760, chargement: 'eager'}) }}
+                <figcaption>{{ icone('map-pin') }} Sud tunisien</figcaption>
+            </figure>
+            <p class="hero-badge">{{ icone('shield-check') }} Chaque projet est validé par un jury</p>
+            {% set vedette = projets|first %}
+            {% if vedette %}
+                <a class="hero-carte" href="{{ path('app_projet_show', {id: vedette.id}) }}">
+                    {{ include('_photo.html.twig', {photo: couverture(vedette, 120, 120), largeur: 60, hauteur: 60, alt: ''}) }}
+                    <span class="hero-carte-corps">
+                        <span class="hero-carte-equipe">{{ vedette.equipe.nom }}</span>
+                        <strong>{{ vedette.titre }}</strong>
+                        {{ include('projet/_jauge.html.twig', {projet: vedette}) }}
+                        <span class="hero-carte-chiffres"><b>{{ vedette.pourcentage }} %</b> financé · {{ vedette.joursRestants }} jour{{ vedette.joursRestants > 1 ? 's' }} restant{{ vedette.joursRestants > 1 ? 's' }}</span>
+                    </span>
+                </a>
+            {% endif %}
         </div>
     </div>
 </section>
 
-<section class="section conteneur">
-    <div class="section-tete">
-        <h2>Collectes en cours</h2>
-        <a class="lien-suite" href="{{ path('app_projets') }}">Tous les projets {{ icone('chevron-right') }}</a>
+<section class="atouts" aria-label="Pourquoi CrowdFund">
+    <div class="conteneur atouts-grille">
+        <div class="atout">
+            <span class="atout-icone">{{ icone('gavel') }}</span>
+            <div><h2>Vérifiés par un jury</h2><p>Aucun projet n’est publié sans l’accord d’un jury, qui explique sa décision.</p></div>
+        </div>
+        <div class="atout">
+            <span class="atout-icone">{{ icone('eye') }}</span>
+            <div><h2>Suivi transparent</h2><p>Dons, crédits et remboursements sont visibles à chaque étape de la collecte.</p></div>
+        </div>
+        <div class="atout">
+            <span class="atout-icone">{{ icone('sprout') }}</span>
+            <div><h2>Des équipes d’ici</h2><p>Étudiants, associations et artisans portent des projets pour leur région.</p></div>
+        </div>
     </div>
-    {% if projets %}
-        <div class="grille-projets">
-            {% for projet in projets %}
-                {{ include('projet/_carte.html.twig') }}
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="vide">
-            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
-            <p>Aucune collecte n’est ouverte pour le moment. Revenez bientôt.</p>
-        </div>
-    {% endif %}
 </section>
 
-<section class="section bande" id="comment">
+<section class="section section-grise">
     <div class="conteneur">
-        <h2>Comment ça marche</h2>
+        <div class="section-tete">
+            <div>
+                <p class="surtitre">À soutenir maintenant</p>
+                <h2>Collectes en cours</h2>
+            </div>
+            <a class="lien-suite" href="{{ path('app_projets') }}">Tous les projets {{ icone('arrow-right') }}</a>
+        </div>
+        {% if projets %}
+            <div class="grille-projets">
+                {% for projet in projets %}
+                    {{ include('projet/_carte.html.twig') }}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="vide">
+                <span class="vide-icone">{{ icone('folder') }}</span>
+                <p>Aucune collecte n’est ouverte pour le moment. Revenez bientôt.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section section-blanche" id="comment">
+    <div class="conteneur">
+        <div class="section-tete section-tete-centre">
+            <div>
+                <p class="surtitre">Comment ça marche</p>
+                <h2>De l’idée au remboursement, en quatre étapes</h2>
+            </div>
+        </div>
         <ol class="etapes">
-            <li>
-                <img src="{{ asset('img/illustrations/etape-proposer.svg') }}" alt="" width="200" height="150">
-                <h3>Une équipe propose</h3>
-                <p>Elle décrit son projet, le montant recherché et la durée de la collecte.</p>
-            </li>
-            <li>
-                <img src="{{ asset('img/illustrations/etape-jury.svg') }}" alt="" width="200" height="150">
-                <h3>Le jury vérifie</h3>
-                <p>Il approuve le projet, ou explique ce qu’il faut corriger avant de le renvoyer.</p>
-            </li>
-            <li>
-                <img src="{{ asset('img/illustrations/etape-subventionner.svg') }}" alt="" width="200" height="150">
-                <h3>Vous subventionnez</h3>
-                <p>Choisissez un don gratuit ou un crédit, puis payez en ligne (paiement simulé).</p>
-            </li>
-            <li>
-                <img src="{{ asset('img/illustrations/etape-rembourser.svg') }}" alt="" width="200" height="150">
-                <h3>Le crédit est remboursé</h3>
-                <p>L’équipe rembourse par règlements, que vous suivez depuis votre compte.</p>
-            </li>
+            {% for etape in [
+                {cle: 'etape-proposer', titre: 'Une équipe propose', texte: 'Elle décrit son projet, le montant recherché et la durée de la collecte.'},
+                {cle: 'etape-jury', titre: 'Le jury vérifie', texte: 'Il approuve le projet, ou explique ce qu’il faut corriger avant de le renvoyer.'},
+                {cle: 'etape-subventionner', titre: 'Vous subventionnez', texte: 'Choisissez un don gratuit ou un crédit, puis payez en ligne (paiement simulé).'},
+                {cle: 'etape-rembourser', titre: 'Le crédit est remboursé', texte: 'L’équipe rembourse par règlements, que vous suivez depuis votre compte.'}
+            ] %}
+                <li>
+                    <figure class="etape-photo">
+                        {{ include('_photo.html.twig', {photo: photo(etape.cle, 520, 360), largeur: 520, hauteur: 360, alt: ''}) }}
+                        <span class="etape-numero" aria-hidden="true">{{ loop.index }}</span>
+                    </figure>
+                    <h3>{{ etape.titre }}</h3>
+                    <p>{{ etape.texte }}</p>
+                </li>
+            {% endfor %}
         </ol>
     </div>
 </section>
+
+<section class="section section-sable" id="don-credit">
+    <div class="conteneur">
+        <div class="section-tete section-tete-centre">
+            <div>
+                <p class="surtitre">Deux façons d’aider</p>
+                <h2>Don ou crédit : c’est vous qui choisissez</h2>
+            </div>
+        </div>
+        <div class="modes">
+            <article class="mode mode-don">
+                <span class="mode-icone">{{ icone('heart') }}</span>
+                <h3>Don gratuit</h3>
+                <p>Vous soutenez le projet sans rien attendre en retour. Votre don compte tout de suite dans la collecte.</p>
+                <ul>
+                    <li>{{ icone('check') }} Sans remboursement</li>
+                    <li>{{ icone('check') }} Idéal pour les projets solidaires</li>
+                </ul>
+            </article>
+            <article class="mode mode-credit">
+                <span class="mode-icone">{{ icone('repeat') }}</span>
+                <h3>Crédit</h3>
+                <p>Vous prêtez à l’équipe, qui vous rembourse par règlements, en une ou plusieurs fois.</p>
+                <ul>
+                    <li>{{ icone('check') }} Remboursements suivis depuis votre compte</li>
+                    <li>{{ icone('check') }} L’argent revient, prêt pour un autre projet</li>
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% if lienProposer %}
+    <section class="appel">
+        {{ include('_photo.html.twig', {photo: photo('bande', 1600, 640), largeur: 1600, hauteur: 640, alt: '', classe: 'appel-fond'}) }}
+        <div class="conteneur appel-contenu">
+            <h2>Vous portez un projet pour votre région&nbsp;?</h2>
+            <p>Présentez-le au jury. Une fois approuvé, il est en ligne et peut recevoir des dons et des crédits.</p>
+            <a class="btn btn-soleil btn-grand" href="{{ lienProposer }}">Proposer un projet {{ icone('arrow-right') }}</a>
+        </div>
+    </section>
+{% endif %}
 {% endblock %}

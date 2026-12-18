@@ -1,26 +1,42 @@
+{% set statutCarte = projet.status.value %}
 <article class="carte-projet">
     <a class="carte-image" href="{{ path('app_projet_show', {id: projet.id}) }}" tabindex="-1" aria-hidden="true">
-        <img src="{{ couverture(projet) }}" alt="" loading="lazy" width="640" height="400">
-        {% if projet.approuved %}<span class="mini-sceau">{{ icone('badge-check') }} Approuvé</span>{% endif %}
+        {{ include('_photo.html.twig', {photo: couverture(projet), largeur: 800, hauteur: 500, alt: ''}) }}
+        {% if statutCarte == 'finance' %}
+            <span class="carte-etat carte-etat-succes">{{ icone('circle-check') }} Objectif atteint</span>
+        {% elseif projet.ouvertAuFinancement %}
+            <span class="carte-etat"><span class="point" aria-hidden="true"></span> Collecte en cours</span>
+        {% elseif statutCarte == 'approuve' %}
+            <span class="carte-etat carte-etat-neutre">Collecte terminée</span>
+        {% else %}
+            <span class="carte-etat carte-etat-neutre">{{ projet.status.label }}</span>
+        {% endif %}
+        {% if projet.approuved %}<span class="mini-sceau" title="Approuvé par le jury">{{ icone('badge-check') }}<span class="sr-only">Approuvé par le jury</span></span>{% endif %}
     </a>
     <div class="carte-corps">
-        <p class="carte-equipe">{{ projet.equipe.nom }}</p>
+        <p class="carte-equipe">{{ icone('users-round') }} {{ projet.equipe.nom }}</p>
         <h3><a href="{{ path('app_projet_show', {id: projet.id}) }}">{{ projet.titre }}</a></h3>
         <p class="carte-texte">{{ projet.description }}</p>
-        {{ include('projet/_jauge.html.twig') }}
-        <div class="carte-chiffres">
-            <span><strong>{{ projet.montantCollecte|tnd }}</strong> sur {{ projet.montant|tnd }}</span>
-            <span>
-                {% if projet.status.value == 'finance' %}
-                    Objectif atteint
-                {% elseif projet.ouvertAuFinancement %}
-                    {{ projet.joursRestants }} jour{{ projet.joursRestants > 1 ? 's' }} restant{{ projet.joursRestants > 1 ? 's' }}
-                {% elseif projet.status.value == 'approuve' %}
-                    Collecte terminée
-                {% else %}
-                    {{ projet.status.label }}
-                {% endif %}
-            </span>
+        <div class="carte-collecte">
+            <p class="carte-montants">
+                <strong>{{ projet.montantCollecte|tnd }}</strong>
+                <span>{{ projet.pourcentage }} %</span>
+            </p>
+            {{ include('projet/_jauge.html.twig') }}
+            <p class="carte-chiffres">
+                <span>sur {{ projet.montant|tnd }}</span>
+                <span>
+                    {% if statutCarte == 'finance' %}
+                        {{ icone('circle-check') }} Financé
+                    {% elseif projet.ouvertAuFinancement %}
+                        {{ icone('clock') }} {{ projet.joursRestants }} jour{{ projet.joursRestants > 1 ? 's' }} restant{{ projet.joursRestants > 1 ? 's' }}
+                    {% elseif statutCarte == 'approuve' %}
+                        Collecte terminée
+                    {% else %}
+                        {{ projet.status.label }}
+                    {% endif %}
+                </span>
+            </p>
         </div>
     </div>
 </article>

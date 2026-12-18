@@ -1,0 +1,8 @@
+{# Photo réelle : version nette pour les écrans haute densité, cadrage,
+   et illustration locale de secours si la photo ne charge pas (pas d'internet).
+   Variables : photo (App\Service\Photo), largeur, hauteur, et en option alt, classe, chargement. #}
+<img src="{{ photo }}"{% if photo.srcset %} srcset="{{ photo.srcset }}"{% endif %}
+     alt="{{ alt ?? photo.alt }}" width="{{ largeur }}" height="{{ hauteur }}"
+     {%- if classe ?? false %} class="{{ classe }}"{% endif %}
+     style="object-position: {{ photo.position }}" data-secours="{{ photo.secours }}"
+     loading="{{ chargement ?? 'lazy' }}" decoding="async">

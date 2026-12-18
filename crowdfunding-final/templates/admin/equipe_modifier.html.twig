@@ -15,4 +15,30 @@
     {{ form_row(form.description) }}
     <button class="btn btn-primaire" type="submit">Enregistrer</button>
 {{ form_end(form) }}
+
+<section class="carte formulaire formulaire-court zone-suppression" id="supprimer">
+    <h2>{{ icone('trash-2') }} Supprimer l’équipe</h2>
+    {% set nbMembres = equipe.membres|length %}
+    {% if raison %}
+        <p class="help-text">{{ raison }}</p>
+    {% elseif nbMembres > 0 and destinations is empty %}
+        <p class="help-text">Ses {{ nbMembres }} membre(s) doivent rejoindre une autre équipe « {{ equipe.typeEquipe.libelle }} ». Créez-en d’abord une dans la page Équipes.</p>
+    {% else %}
+        <form method="post" action="{{ path('app_admin_equipe_supprimer', {id: equipe.id}) }}" data-confirmer="Supprimer l’équipe {{ equipe.nom }} ?{{ nbMembres ? ' Ses membres changeront d’équipe.' }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
+            {% if nbMembres > 0 %}
+                <div class="champ">
+                    <label for="destination">Ses {{ nbMembres }} membre(s) rejoignent l’équipe</label>
+                    <select id="destination" name="destination" required>
+                        {% for d in destinations %}<option value="{{ d.id }}">{{ d.nom }}</option>{% endfor %}
+                    </select>
+                    <p class="help-text">Membres : {% for m in equipe.membres %}{{ m.nomComplet }}{{ not loop.last ? ', ' }}{% endfor %}. Leur rôle ne change pas.</p>
+                </div>
+            {% else %}
+                <p class="help-text">Cette équipe n’a aucun membre.</p>
+            {% endif %}
+            <button class="btn btn-danger" type="submit">{{ icone('trash-2') }} Supprimer l’équipe</button>
+        </form>
+    {% endif %}
+</section>
 {% endblock %}

@@ -3,6 +3,7 @@
 namespace App\Tests;
 
 use App\Entity\Equipe;
+use App\Repository\EquipeRepository;
 use App\Entity\Message;
 use App\Entity\Projet;
 use App\Entity\Review;
@@ -297,6 +298,27 @@ class CasUtilisationTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testBadgeMessagesDisparaitQuandOnOuvreReçus(): void
+    {
+        $dev = $this->user('dev@crowdfund.local');
+        $this->connecter('donneur');
+        $this->client->request('GET', '/messages/nouveau?a='.$dev->getId());
+        $this->client->submitForm('Envoyer', ['message[sujet]' => 'Badge', 'message[contenu]' => 'Un message pour tester le badge.']);
+
+        $this->connecter('dev');
+        $this->client->request('GET', '/projets');
+        self::assertSelectorExists('.bouton-icone .badge');
+
+        // Ouvrir « Reçus » : le badge disparaît, le nouveau message reste surligné cette fois-ci.
+        $this->client->request('GET', '/messages');
+        self::assertSelectorNotExists('.bouton-icone .badge');
+        self::assertSelectorExists('.liste-messages li.non-lu');
+
+        $this->client->request('GET', '/messages');
+        self::assertSelectorNotExists('.liste-messages li.non-lu');
+        self::assertSelectorNotExists('.bouton-icone .badge');
+    }
+
     public function testModifierSonProfilEtSonMotDePasse(): void
     {
         $this->connecter('donneur');
@@ -334,6 +356,50 @@ class CasUtilisationTest extends WebTestCase
         $this->client->request('POST', '/admin/avis/'.$avis->getId().'/visibilite', ['_token' => $jeton]);
         $this->em()->clear();
         self::assertFalse($this->em()->find(Review::class, $avis->getId())->isVisible());
+    }
+
+    public function testAdminSupprimeUneEquipe(): void
+    {
+        $this->connecter('admin');
+        $jury = $this->em()->getRepository(TypeEquipe::class)->findOneBy(['code' => TypeEquipe::JURY]);
+        foreach (['Jury A', 'Jury B'] as $nom) {
+            $this->client->request('GET', '/admin/equipes');
+            $this->client->submitForm('Créer l’équipe', ['equipe[nom]' => $nom, 'equipe[typeEquipe]' => (string) $jury->getId()]);
+        }
+        $equipes = $this->em()->getRepository(Equipe::class);
+        $a = $equipes->findOneBy(['nom' => 'Jury A']);
+        $b = $equipes->findOneBy(['nom' => 'Jury B']);
+
+        // Youssef rejoint « Jury A ».
+        $crawler = $this->client->request('GET', '/admin/equipes');
+        $jeton = $crawler->filter('input[name="_token"]')->first()->attr('value');
+        $youssef = $this->user('youssef@crowdfund.local');
+        $this->client->request('POST', '/admin/utilisateurs/'.$youssef->getId().'/equipe', ['_token' => $jeton, 'equipe' => $a->getId()]);
+
+        // Avec des membres : il faut choisir une équipe du même type.
+        $this->client->request('POST', '/admin/equipes/'.$a->getId().'/supprimer', ['_token' => $jeton]);
+        self::assertResponseRedirects('/admin/equipes/'.$a->getId().'/modifier');
+        self::assertNotNull($equipes->find($a->getId()));
+
+        $this->client->request('GET', '/admin/equipes/'.$a->getId().'/modifier');
+        $this->client->submitForm('Supprimer l’équipe', ['destination' => (string) $b->getId()]);
+        self::assertResponseRedirects('/admin/equipes');
+        $this->em()->clear();
+        self::assertNull($this->em()->getRepository(Equipe::class)->find($a->getId()));
+        $youssef = $this->user('youssef@crowdfund.local');
+        self::assertSame('Jury B', $youssef->getEquipe()->getNom());
+        self::assertContains('ROLE_JURY', $youssef->getRoles());
+
+        // Interdit : la communauté des donneurs, une équipe avec des projets, l'équipe de l'admin.
+        $admin = $this->user('admin@crowdfund.local');
+        $avecProjets = $this->projet('Station solaire')->getEquipe();
+        $communaute = $this->em()->getRepository(Equipe::class)->findOneBy(['nom' => EquipeRepository::COMMUNAUTE]);
+        foreach ([$communaute, $avecProjets, $admin->getEquipe()] as $equipe) {
+            $id = $equipe->getId();
+            $this->client->request('POST', '/admin/equipes/'.$id.'/supprimer', ['_token' => $jeton, 'destination' => $id]);
+            $this->em()->clear();
+            self::assertNotNull($this->em()->getRepository(Equipe::class)->find($id), $equipe->getNom());
+        }
     }
 
     public function testAdminClotureUnProjet(): void

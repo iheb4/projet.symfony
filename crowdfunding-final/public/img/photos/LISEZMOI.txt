@@ -1,0 +1,56 @@
+Photos du site CrowdFund
+
+Toutes les photos viennent d'Unsplash (https://unsplash.com/license) :
+usage libre, y compris commercial, sans autorisation ni attribution obligatoire.
+
+Ce dossier reçoit la copie locale des photos (commande : php bin/console app:photos),
+pour que le site s'affiche avec ses photos même sans connexion internet.
+
+Clé (fichier)            Source
+----------------------------------------------------------------------------------------------------
+hero.jpg                 https://images.unsplash.com/photo-1620509400919-a2ef8294f239
+                         Une oasis de montagne dans le sud tunisien
+bande.jpg                https://images.unsplash.com/photo-1738972327283-83bc8ac24de9
+                         Un ksar du sud tunisien et ses greniers en terre
+projets.jpg              https://images.unsplash.com/photo-1774604523442-198f0d187c0e
+                         Barques de pêche dans un port tunisien
+connexion.jpg            https://images.unsplash.com/photo-1777150895644-2ca253ee1c93
+                         Deux paires de mains plantent un jeune plant
+inscription.jpg          https://images.unsplash.com/photo-1758270705317-3ef6142d306f
+                         Des étudiants réunis autour d’un ordinateur
+etape-proposer.jpg       https://images.unsplash.com/photo-1557734864-c78b6dfef1b1
+                         Une équipe prépare son projet avec des post-it
+etape-jury.jpg           https://images.unsplash.com/photo-1565688534245-05d6b5be184a
+                         Un dossier relu autour d’une table
+etape-subventionner.jpg  https://images.unsplash.com/photo-1758524944006-ba8116008496
+                         Une donatrice paie en ligne avec son téléphone
+etape-rembourser.jpg     https://images.unsplash.com/photo-1521791136064-7986c2920216
+                         Une poignée de main
+oasis.jpg                https://images.unsplash.com/photo-1757525473799-ce9a0319cef6
+                         Palmiers dattiers chargés de dattes dans une oasis
+solaire.jpg              https://images.unsplash.com/photo-1660330589243-4c640d878052
+                         Deux techniciens posent des panneaux solaires sur un toit
+poterie.jpg              https://images.unsplash.com/photo-1507022787381-b30170b5ebf4
+                         Une potière façonne l’argile sur le tour
+bibliotheque.jpg         https://images.unsplash.com/photo-1610500796385-3ffc1ae2f046
+                         Des enfants lisent ensemble
+robotique.jpg            https://images.unsplash.com/photo-1518314916381-77a37c2a49ae
+                         Des robots éducatifs alignés sur une étagère
+reboisement.jpg          https://images.unsplash.com/photo-1598335624134-5bceb5de202d
+                         Des bénévoles plantent un jeune arbre en forêt
+application.jpg          https://images.unsplash.com/photo-1764347923709-fc48487f2486
+                         Un téléphone affiche un trajet sur le tableau de bord d’une voiture
+potager.jpg              https://images.unsplash.com/photo-1748432171507-c1d62fe2e859
+                         Jeunes plants arrosés au goutte-à-goutte dans un potager
+codage.jpg               https://images.unsplash.com/photo-1531496730074-83b638c0a7ac
+                         Un formateur aide deux jeunes devant leurs écrans
+fablab.jpg               https://images.unsplash.com/photo-1585980243496-fe29a36bd382
+                         Des enfants découvrent une imprimante 3D
+dispensaire.jpg          https://images.unsplash.com/photo-1724041875334-0a6397111c7e
+                         Panneaux solaires sur le toit d’un bâtiment
+peche.jpg                https://images.unsplash.com/photo-1774604523442-198f0d187c0e
+                         Barques de pêche amarrées dans un port tunisien
+maraichage.jpg           https://images.unsplash.com/photo-1780657541971-80112a50862a
+                         Parcelles cultivées au pied des palmiers et des montagnes
+projet.jpg               https://images.unsplash.com/photo-1523240795612-9a054b0db644
+                         Une équipe travaille sur un projet

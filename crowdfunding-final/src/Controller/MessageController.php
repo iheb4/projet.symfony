@@ -23,10 +23,15 @@ class MessageController extends AbstractController
     public function index(#[CurrentUser] User $user, Request $request, MessageRepository $messages): Response
     {
         $boite = 'envoyes' === $request->query->get('boite') ? 'envoyes' : 'recus';
+        $liste = 'envoyes' === $boite ? $messages->findEnvoyes($user) : $messages->findRecus($user);
+        if ('recus' === $boite) {
+            // Messages vus : le badge de l'en-tête disparaît, les nouveaux restent surlignés cette fois-ci.
+            $messages->marquerTousLus($user);
+        }
 
         return $this->render('message/index.html.twig', [
             'boite' => $boite,
-            'messages' => 'envoyes' === $boite ? $messages->findEnvoyes($user) : $messages->findRecus($user),
+            'messages' => $liste,
         ]);
     }
 

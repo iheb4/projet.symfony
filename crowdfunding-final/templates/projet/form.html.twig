@@ -29,7 +29,7 @@
         {{ form_end(form) }}
 
         <aside class="conseils">
-            <img src="{{ asset('img/illustrations/etape-jury.svg') }}" alt="" width="200" height="150">
+            {{ include('_photo.html.twig', {photo: photo('etape-jury', 640, 360), largeur: 640, hauteur: 360, alt: '', classe: 'conseils-photo'}) }}
             <h2>Ce que le jury regarde</h2>
             <ul>
                 <li>Le besoin est clair et concerne de vraies personnes.</li>

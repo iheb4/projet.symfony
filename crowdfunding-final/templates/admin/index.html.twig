@@ -11,10 +11,10 @@
 </header>
 
 <dl class="stats">
-    <div><dt>Collecté au total</dt><dd>{{ (don + credit)|tnd }}</dd></div>
-    <div><dt>Dont crédits</dt><dd>{{ credit|tnd }}</dd></div>
-    <div><dt>Crédits remboursés</dt><dd>{{ rembourse|tnd }}</dd></div>
-    <div><dt>Projets</dt><dd>{{ nbProjets }}</dd></div>
+    <div class="stat-bleu"><dt><span class="stat-icone">{{ icone('trending-up') }}</span> Collecté au total</dt><dd>{{ (don + credit)|tnd }}</dd></div>
+    <div class="stat-ambre"><dt><span class="stat-icone">{{ icone('coins') }}</span> Dont crédits</dt><dd>{{ credit|tnd }}</dd></div>
+    <div class="stat-vert"><dt><span class="stat-icone">{{ icone('circle-check') }}</span> Crédits remboursés</dt><dd>{{ rembourse|tnd }}</dd></div>
+    <div class="stat-gris"><dt><span class="stat-icone">{{ icone('folder') }}</span> Projets</dt><dd>{{ nbProjets }}</dd></div>
 </dl>
 
 {% if enAttente %}

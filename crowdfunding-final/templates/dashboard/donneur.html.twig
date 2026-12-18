@@ -13,10 +13,10 @@
     </header>
 
     <dl class="stats">
-        <div><dt>Donné</dt><dd>{{ donne|tnd }}</dd></div>
-        <div><dt>Prêté</dt><dd>{{ prete|tnd }}</dd></div>
-        <div><dt>Encore à recevoir</dt><dd>{{ aRecevoir|tnd }}</dd></div>
-        <div><dt>Subventions</dt><dd>{{ subventions|filter(s => s.payee)|length }}</dd></div>
+        <div class="stat-vert"><dt><span class="stat-icone">{{ icone('heart') }}</span> Donné</dt><dd>{{ donne|tnd }}</dd></div>
+        <div class="stat-ambre"><dt><span class="stat-icone">{{ icone('repeat') }}</span> Prêté</dt><dd>{{ prete|tnd }}</dd></div>
+        <div class="stat-bleu"><dt><span class="stat-icone">{{ icone('wallet') }}</span> Encore à recevoir</dt><dd>{{ aRecevoir|tnd }}</dd></div>
+        <div class="stat-gris"><dt><span class="stat-icone">{{ icone('hand-coins') }}</span> Subventions</dt><dd>{{ subventions|filter(s => s.payee)|length }}</dd></div>
     </dl>
 
     {% if enAttente %}

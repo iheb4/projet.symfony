@@ -5,7 +5,16 @@
 {% block body %}
 <div class="conteneur acces inscription">
     <div class="acces-image">
-        <img src="{{ asset('img/illustrations/etape-proposer.svg') }}" alt="" width="200" height="150">
+        {{ include('_photo.html.twig', {photo: photo('inscription', 720, 900), largeur: 720, hauteur: 900, alt: '', chargement: 'eager'}) }}
+        <div class="acces-legende">
+            <p class="surtitre surtitre-clair">Rejoindre CrowdFund</p>
+            <h2>Soutenez un projet, ou lancez le vôtre.</h2>
+            <ul>
+                <li>{{ icone('hand-coins') }} Donneur : aidez par un don ou un crédit</li>
+                <li>{{ icone('rocket') }} Développeur : proposez un projet avec votre équipe</li>
+                <li>{{ icone('gavel') }} Un jury valide chaque projet avant sa mise en ligne</li>
+            </ul>
+        </div>
     </div>
 
     <div class="acces-formulaire">

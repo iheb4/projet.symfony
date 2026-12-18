@@ -1,5 +1,6 @@
 
 /comptes-demo.txt
+/bin/remettre-comme-avant.php
 
 ###> symfony/framework-bundle ###
 /.env.local

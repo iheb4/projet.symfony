@@ -16,6 +16,7 @@
             <a href="{{ path(item.route) }}" {% if actif %}aria-current="page"{% endif %}>{{ icone(item.icone) }} {{ item.libelle }}</a>
         {% endfor %}
     </nav>
+    <script>cfPilule(document.currentScript.previousElementSibling, 'admin');</script>
     <div class="admin-contenu">
         {% block admin %}{% endblock %}
     </div>

@@ -25,6 +25,10 @@ if errorlevel 10 (
   if errorlevel 1 (pause & exit /b 1)
   php bin\console app:maj-base || (pause & exit /b 1)
 )
+rem Projets de demonstration supplementaires (ajoutes une seule fois).
+php bin\console app:projets-demo
+rem Photos du site : copie locale (une seule fois) pour un affichage meme sans internet.
+php bin\console app:photos
 if exist comptes-demo.txt echo Mots de passe des comptes : comptes-demo.txt
 echo.
 echo Application : http://localhost:8000   (Ctrl+C pour arreter)

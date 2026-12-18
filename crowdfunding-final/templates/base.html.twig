@@ -1,24 +1,95 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-session="{{ app.user ? 'u' ~ app.user.id ~ '-' ~ app.user.versionSession : 'visiteur' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#173F7A">
+    <meta name="description" content="{% block description %}CrowdFund : financez les projets d’ici, en don ou en crédit. Chaque projet est vérifié par un jury avant sa mise en ligne.{% endblock %}">
     <title>{% block titre %}Financement participatif{% endblock %} | CrowdFund</title>
     <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
+    <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="preload" href="{{ asset('fonts/figtree-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    {# Animations d'entrée : sur chaque page, sauf au bouton « retour / avancer » où la page revient telle quelle. #}
+    <script>try{var nv=performance.getEntriesByType('navigation')[0];if(nv&&nv.type==='back_forward')document.documentElement.classList.add('sans-entree')}catch(e){}</script>
+    {# Pilule des menus : glisse sous le lien survolé, et de l'ancien lien actif au nouveau quand on change de page.
+       Appelée juste après chaque menu, avant le premier affichage, pour que rien ne saute. #}
+    <script>
+    window.cfPilule = function (nav, cle) {
+        try {
+            if (!nav || nav.classList.contains('a-pilule')) return;
+            nav.classList.add('a-pilule');
+            var doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var survol = document.createElement('span');
+            survol.className = 'pilule-survol';
+            survol.setAttribute('aria-hidden', 'true');
+            nav.insertBefore(survol, nav.firstChild);
+            var actif = nav.querySelector(':scope > [aria-current]');
+            var pilule = null;
+            var memoire = 'cf-pilule-' + cle;
+            var ancien = null;
+            try { ancien = JSON.parse(sessionStorage.getItem(memoire) || 'null'); sessionStorage.removeItem(memoire); } catch (e) {}
+            if (actif) {
+                pilule = document.createElement('span');
+                pilule.className = 'pilule';
+                pilule.setAttribute('aria-hidden', 'true');
+                actif.insertBefore(pilule, actif.firstChild);
+                if (doux && ancien && Date.now() - ancien.t < 8000 && ancien.nw === nav.offsetWidth && nav.offsetWidth > 0
+                    && (ancien.x !== actif.offsetLeft || ancien.y !== actif.offsetTop)) {
+                    pilule.style.transition = 'none';
+                    pilule.style.left = (ancien.x - actif.offsetLeft) + 'px';
+                    pilule.style.top = (ancien.y - actif.offsetTop) + 'px';
+                    pilule.style.width = ancien.w + 'px';
+                    pilule.style.height = ancien.h + 'px';
+                    pilule.offsetWidth;
+                    pilule.style.transition = '';
+                    requestAnimationFrame(function () {
+                        pilule.style.left = '0px';
+                        pilule.style.top = '0px';
+                        pilule.style.width = actif.offsetWidth + 'px';
+                        pilule.style.height = actif.offsetHeight + 'px';
+                        setTimeout(function () { pilule.removeAttribute('style'); }, 700);
+                    });
+                }
+            }
+            nav.addEventListener('click', function (e) {
+                var lien = e.target.closest('a');
+                if (!lien || !actif || lien === actif) return;
+                try { sessionStorage.setItem(memoire, JSON.stringify({ x: actif.offsetLeft, y: actif.offsetTop, w: actif.offsetWidth, h: actif.offsetHeight, nw: nav.offsetWidth, t: Date.now() })); } catch (e2) {}
+            });
+            var placer = function (lien) {
+                survol.style.transform = 'translate(' + lien.offsetLeft + 'px,' + lien.offsetTop + 'px)';
+                survol.style.width = lien.offsetWidth + 'px';
+                survol.style.height = lien.offsetHeight + 'px';
+            };
+            nav.addEventListener('pointerover', function (e) {
+                var lien = e.target.closest('a');
+                if (!lien || lien.parentNode !== nav) return;
+                if (!survol.classList.contains('visible') || !doux) {
+                    survol.style.transition = 'none';
+                    placer(lien);
+                    survol.offsetWidth;
+                    survol.style.transition = '';
+                } else {
+                    placer(lien);
+                }
+                survol.classList.add('visible');
+            });
+            nav.addEventListener('pointerleave', function () { survol.classList.remove('visible'); });
+        } catch (e) {}
+    };
+    </script>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/app.js') }}" defer></script>
 </head>
-<body>
+<body class="{% block body_classe %}{% endblock %}">
 <a class="aller-contenu" href="#contenu">Aller au contenu</a>
 
 {% set route = app.request.attributes.get('_route') %}
-<header class="entete">
+<header class="entete" data-entete>
     <div class="conteneur entete-ligne">
         <a class="marque" href="{{ path('app_home') }}">
-            <img src="{{ asset('img/logo.svg') }}" alt="" width="34" height="34">
+            <img src="{{ asset('img/logo.svg') }}" alt="" width="36" height="36">
             <span>CrowdFund</span>
         </a>
 
@@ -41,13 +112,15 @@
                     <a href="{{ path('app_subventions') }}" {% if route starts with 'app_subvention' or route == 'app_paiement' %}aria-current="page"{% endif %}>Mes subventions</a>
                 {% else %}
                     <a href="{{ path('app_home') }}#comment">Comment ça marche</a>
+                    <a href="{{ path('app_home') }}#don-credit">Don ou crédit</a>
                 {% endif %}
             </nav>
+            <script>cfPilule(document.currentScript.previousElementSibling, 'menu');</script>
 
             <div class="menu-compte">
                 {% if app.user %}
                     {% set nonLus = messages_non_lus() %}
-                    <a class="bouton-icone" href="{{ path('app_messages') }}" aria-label="Messages{% if nonLus %}, {{ nonLus }} non lu(s){% endif %}">
+                    <a class="bouton-icone" href="{{ path('app_messages') }}" aria-label="Messages{% if nonLus %}, {{ nonLus }} non lu(s){% endif %}" {% if route starts with 'app_message' %}aria-current="page"{% endif %}>
                         {{ icone('mail') }}
                         {% if nonLus %}<span class="badge" aria-hidden="true">{{ nonLus }}</span>{% endif %}
                         <span class="libelle-mobile">Messages</span>
@@ -97,20 +170,39 @@
 </main>
 
 <footer class="pied">
-    <div class="conteneur pied-grille">
-        <div>
-            <a class="marque" href="{{ path('app_home') }}">
-                <img src="{{ asset('img/logo.svg') }}" alt="" width="30" height="30">
-                <span>CrowdFund</span>
-            </a>
-            <p>Le financement participatif des projets d’ici, en don ou en crédit.</p>
+    <div class="conteneur">
+        <div class="pied-grille">
+            <div class="pied-marque">
+                <a class="marque" href="{{ path('app_home') }}">
+                    <img src="{{ asset('img/logo.svg') }}" alt="" width="34" height="34">
+                    <span>CrowdFund</span>
+                </a>
+                <p>Le financement participatif des projets d’ici, en don ou en crédit. Chaque projet est vérifié par un jury avant d’être mis en ligne.</p>
+            </div>
+            <nav aria-label="Plateforme">
+                <h2>Plateforme</h2>
+                <a href="{{ path('app_projets') }}">Tous les projets</a>
+                <a href="{{ path('app_projets', {filtre: 'ouverts'}) }}">Collectes en cours</a>
+                <a href="{{ path('app_home') }}#comment">Comment ça marche</a>
+                <a href="{{ path('app_home') }}#don-credit">Don ou crédit</a>
+            </nav>
+            <nav aria-label="Votre compte">
+                <h2>Votre compte</h2>
+                {% if app.user %}
+                    <a href="{{ path('app_dashboard') }}">Mon espace</a>
+                    <a href="{{ path('app_messages') }}">Messages</a>
+                    <a href="{{ path('app_profil') }}">Mon profil</a>
+                {% else %}
+                    <a href="{{ path('app_login') }}">Se connecter</a>
+                    <a href="{{ path('app_register') }}">Créer un compte</a>
+                    <a href="{{ path('app_register', {profil: 'developpeur'}) }}">Proposer un projet</a>
+                {% endif %}
+            </nav>
         </div>
-        <nav aria-label="Liens du pied de page">
-            <a href="{{ path('app_projets') }}">Tous les projets</a>
-            <a href="{{ path('app_home') }}#comment">Comment ça marche</a>
-            {% if not app.user %}<a href="{{ path('app_register', {profil: 'developpeur'}) }}">Proposer un projet</a>{% endif %}
-        </nav>
-        <p class="pied-note">Projet universitaire : les paiements sont simulés, aucune somme réelle n’est prélevée.</p>
+        <div class="pied-bas">
+            <p class="pied-note">{{ icone('info') }} Projet universitaire : les paiements sont simulés, aucune somme réelle n’est prélevée.</p>
+            <p>Photos : <a href="https://unsplash.com/license" rel="noopener">Unsplash</a></p>
+        </div>
     </div>
 </footer>
 </body>

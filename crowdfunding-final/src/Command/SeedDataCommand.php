@@ -16,6 +16,7 @@ use App\Enum\StatutProjet;
 use App\Enum\TypeSubvention;
 use App\Repository\EquipeRepository;
 use App\Repository\TypeEquipeRepository;
+use App\Service\ProjetsDemo;
 use App\Repository\UserRepository;
 use App\Service\ComptesDemo;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,7 @@ class SeedDataCommand extends Command
         private readonly UserRepository $userRepository,
         private readonly EquipeRepository $equipes,
         private readonly TypeEquipeRepository $types,
+        private readonly ProjetsDemo $projetsDemo,
     ) {
         parent::__construct();
     }
@@ -57,6 +59,7 @@ class SeedDataCommand extends Command
         // Un mot de passe aléatoire et différent pour chaque compte.
         $fichier = $this->comptes->renouveler(array_values($this->users));
         $this->em->flush();
+        $this->projetsDemo->ajouter();
 
         $io->success('Données de démonstration créées.');
         $io->note('Les mots de passe des comptes sont dans '.$fichier);

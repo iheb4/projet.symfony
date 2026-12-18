@@ -31,4 +31,19 @@ class MessageRepository extends ServiceEntityRepository
     {
         return $this->count(['destinataire' => $user, 'lu' => false]);
     }
+
+    /** Marque comme lus tous les messages reçus (ouverture de la boîte « Reçus »). */
+    public function marquerTousLus(User $user): void
+    {
+        $this->createQueryBuilder('m')
+            ->update()
+            ->set('m.lu', ':lu')
+            ->where('m.destinataire = :user')
+            ->andWhere('m.lu = :nonLu')
+            ->setParameter('lu', true)
+            ->setParameter('nonLu', false)
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->execute();
+    }
 }

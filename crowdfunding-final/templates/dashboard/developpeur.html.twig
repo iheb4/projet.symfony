@@ -13,10 +13,10 @@
     </header>
 
     <dl class="stats">
-        <div><dt>Collecté par l’équipe</dt><dd>{{ collecte|tnd }}</dd></div>
-        <div><dt>Crédits à rembourser</dt><dd>{{ aRembourser|tnd }}</dd></div>
-        <div><dt>Projets</dt><dd>{{ projets|length }}</dd></div>
-        <div><dt>Brouillons</dt><dd>{{ brouillons }}</dd></div>
+        <div class="stat-vert"><dt><span class="stat-icone">{{ icone('trending-up') }}</span> Collecté par l’équipe</dt><dd>{{ collecte|tnd }}</dd></div>
+        <div class="stat-ambre"><dt><span class="stat-icone">{{ icone('repeat') }}</span> Crédits à rembourser</dt><dd>{{ aRembourser|tnd }}</dd></div>
+        <div class="stat-bleu"><dt><span class="stat-icone">{{ icone('folder') }}</span> Projets</dt><dd>{{ projets|length }}</dd></div>
+        <div class="stat-gris"><dt><span class="stat-icone">{{ icone('pencil') }}</span> Brouillons</dt><dd>{{ brouillons }}</dd></div>
     </dl>
 
     <h2>Les projets de l’équipe</h2>
@@ -46,7 +46,7 @@
         </div>
     {% else %}
         <div class="vide">
-            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <span class="vide-icone">{{ icone('folder') }}</span>
             <p>Votre équipe n’a pas encore de projet.</p>
             <a class="btn btn-primaire" href="{{ path('app_projet_new') }}">{{ icone('plus') }} Proposer le premier</a>
         </div>

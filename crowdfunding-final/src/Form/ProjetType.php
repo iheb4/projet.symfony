@@ -45,7 +45,7 @@ class ProjetType extends AbstractType
                 'label' => 'Photo du projet (facultative)',
                 'mapped' => false,
                 'required' => false,
-                'help' => 'JPG, PNG ou WebP, 3 Mo maximum. Sans photo, une illustration est utilisée.',
+                'help' => 'JPG, PNG ou WebP, 3 Mo maximum. Sans photo, une photo par défaut est utilisée.',
                 'constraints' => [
                     new File(
                         maxSize: '3M',

@@ -37,7 +37,7 @@
         {% endif %}
     {% else %}
         <div class="vide">
-            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <span class="vide-icone">{{ icone('hand-coins') }}</span>
             <p>Vous n’avez pas encore soutenu de projet.</p>
             <a class="btn btn-primaire" href="{{ path('app_projets', {filtre: 'ouverts'}) }}">Voir les collectes en cours</a>
         </div>

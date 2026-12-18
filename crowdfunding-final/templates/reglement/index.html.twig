@@ -12,9 +12,9 @@
     </header>
 
     <dl class="stats">
-        <div><dt>Emprunté</dt><dd>{{ total|tnd }}</dd></div>
-        <div><dt>Remboursé</dt><dd>{{ rembourse|tnd }}</dd></div>
-        <div><dt>Reste à payer</dt><dd>{{ reste|tnd }}</dd></div>
+        <div class="stat-ambre"><dt><span class="stat-icone">{{ icone('banknote') }}</span> Emprunté</dt><dd>{{ total|tnd }}</dd></div>
+        <div class="stat-vert"><dt><span class="stat-icone">{{ icone('circle-check') }}</span> Remboursé</dt><dd>{{ rembourse|tnd }}</dd></div>
+        <div class="stat-bleu"><dt><span class="stat-icone">{{ icone('clock') }}</span> Reste à payer</dt><dd>{{ reste|tnd }}</dd></div>
     </dl>
 
     {% for credit in credits %}
@@ -42,7 +42,7 @@
         </article>
     {% else %}
         <div class="vide">
-            <img src="{{ asset('img/illustrations/vide.svg') }}" alt="" width="220" height="160">
+            <span class="vide-icone">{{ icone('repeat') }}</span>
             <p>Aucun crédit à rembourser pour le moment.</p>
         </div>
     {% endfor %}

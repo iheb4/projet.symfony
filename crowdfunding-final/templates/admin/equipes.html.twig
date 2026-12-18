@@ -22,11 +22,15 @@
                     <td data-label="Projets" class="num">{{ e.projets|length }}</td>
                     <td class="actions-cellule">
                         <a class="bouton-icone" href="{{ path('app_admin_equipe_modifier', {id: e.id}) }}" aria-label="Modifier {{ e.nom }}">{{ icone('pencil') }}</a>
-                        {% if e.membres is empty and e.projets is empty %}
+                        {% if raisons[e.id] %}
+                            <span class="bouton-icone bouton-inactif" title="{{ raisons[e.id] }}" aria-label="Suppression impossible : {{ raisons[e.id] }}">{{ icone('trash-2') }}</span>
+                        {% elseif e.membres is empty %}
                             <form method="post" action="{{ path('app_admin_equipe_supprimer', {id: e.id}) }}" data-confirmer="Supprimer l’équipe {{ e.nom }} ?">
                                 <input type="hidden" name="_token" value="{{ csrf_token('action') }}">
                                 <button class="bouton-icone bouton-danger" aria-label="Supprimer {{ e.nom }}">{{ icone('trash-2') }}</button>
                             </form>
+                        {% else %}
+                            <a class="bouton-icone bouton-danger" href="{{ path('app_admin_equipe_modifier', {id: e.id}) }}#supprimer" aria-label="Supprimer {{ e.nom }}" title="Supprimer (choisir où vont ses membres)">{{ icone('trash-2') }}</a>
                         {% endif %}
                     </td>
                 </tr>
